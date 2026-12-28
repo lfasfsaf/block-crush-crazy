@@ -46,152 +46,75 @@
     overflow: hidden;
     user-select: none;
   }
-  #app {
-    height: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 10px; gap: 8px;
-    position: relative;
-  }
-
+  #app { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; gap: 8px; position: relative; z-index: 2; }
   .credit { position: fixed; top: 8px; left: 10px; font-size: 10px; color: var(--muted); z-index: 60; pointer-events: none; }
-  .theme-btn {
-    position: fixed; top: 8px; right: 10px;
-    width: 36px; height: 36px; border-radius: 50%;
-    background: var(--card); border: 1px solid var(--card-line);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 17px; cursor: pointer; z-index: 60; box-shadow: 0 6px 18px var(--shadow);
-  }
-  .theme-btn:active { transform: scale(0.92); }
+  .top-btns { position: fixed; top: 8px; right: 10px; display: flex; gap: 8px; z-index: 60; }
+  .round-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--card-line); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; box-shadow: 0 6px 18px var(--shadow); }
+  .round-btn:active { transform: scale(0.92); }
 
   .top { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
   .brand svg { width: 26px; height: 26px; }
   .brand .crush { color: var(--sand); }
   .brand .crazy { color: var(--pink); }
-
   .score-row { display: flex; align-items: stretch; gap: 10px; }
-  .score-box, .record-box {
-    background: var(--card); border: 1px solid var(--card-line); border-radius: 18px;
-    padding: 7px 20px; text-align: center; box-shadow: 0 6px 18px var(--shadow);
-    transition: box-shadow .2s, transform .15s;
-  }
+  .score-box, .record-box { background: var(--card); border: 1px solid var(--card-line); border-radius: 18px; padding: 7px 20px; text-align: center; box-shadow: 0 6px 18px var(--shadow); transition: box-shadow .2s, transform .15s; }
   .score-box { min-width: 140px; }
   .record-box { min-width: 110px; background: linear-gradient(160deg, var(--card), var(--sand-soft)); border-color: var(--sand); }
   .record-box.bump { box-shadow: 0 0 0 2px var(--sand), 0 0 22px rgba(201,168,124,0.45); transform: translateY(-2px); }
   .score-box .label, .record-box .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
   .score-box .val { font-size: 28px; font-weight: 900; line-height: 1.05; }
   .record-box .val { font-size: 21px; font-weight: 800; line-height: 1.1; color: var(--sand); }
-
   .boost-wrap { width: 100%; max-width: 440px; display: flex; align-items: center; gap: 10px; padding: 0 4px; }
   .boost-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); white-space: nowrap; }
   .boost-bar { flex: 1; height: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--card-line); overflow: hidden; position: relative; }
   .boost-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--pink), var(--yellow)); transition: width .25s ease; border-radius: 10px; }
   .boost-mult { font-size: 13px; font-weight: 900; color: var(--sand); min-width: 40px; text-align: right; }
   .boost-wrap.max .boost-fill { background: linear-gradient(90deg, var(--yellow), var(--sand)); }
-
   .tools { width: 100%; max-width: 440px; display: flex; justify-content: space-between; gap: 8px; position: relative; }
-  .tool {
-    flex: 1; position: relative; background: var(--card); border: 1px solid var(--card-line);
-    border-radius: 14px; padding: 8px 6px 7px;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    cursor: pointer; box-shadow: 0 6px 18px var(--shadow); transition: transform .12s, border-color .15s; overflow: visible;
-  }
+  .tool { flex: 1; position: relative; background: var(--card); border: 1px solid var(--card-line); border-radius: 14px; padding: 8px 6px 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; box-shadow: 0 6px 18px var(--shadow); transition: transform .12s, border-color .15s; overflow: visible; }
   .tool:active { transform: scale(0.96); }
   .tool .ico { font-size: 20px; line-height: 1; }
   .tool .name { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
-  .tool .cd {
-    position: absolute; inset: 0; background: rgba(250,246,240,0.72);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 900; color: var(--text); pointer-events: none; border-radius: 14px;
-  }
+  .tool .cd { position: absolute; inset: 0; background: rgba(250,246,240,0.72); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: var(--text); pointer-events: none; border-radius: 14px; }
   body.dark .tool .cd { background: rgba(22,23,28,0.78); }
   .tool.ready .ico { filter: drop-shadow(0 0 6px rgba(201,168,124,0.45)); }
   .tool.active { border-color: var(--sand); box-shadow: 0 0 0 2px var(--sand-soft), 0 6px 18px var(--shadow); }
-
-  .tool-tip {
-    position: absolute; bottom: calc(100% + 8px); left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    background: var(--card); color: var(--text);
-    border: 1px solid var(--card-line); border-radius: 10px; padding: 6px 10px;
-    font-size: 11px; line-height: 1.35; box-shadow: 0 6px 18px var(--shadow);
-    white-space: nowrap; opacity: 0; pointer-events: none;
-    transition: opacity .15s, transform .15s; z-index: 70;
-  }
+  .tool-tip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); background: var(--card); color: var(--text); border: 1px solid var(--card-line); border-radius: 10px; padding: 6px 10px; font-size: 11px; line-height: 1.35; box-shadow: 0 6px 18px var(--shadow); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 70; }
   .tool:hover .tool-tip, .tool.show-tip .tool-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  .board-wrap {
-    position: relative; width: min(92vw, 440px); aspect-ratio: 1 / 1;
-    background: var(--card); border: 1px solid var(--card-line); border-radius: 22px;
-    padding: 10px; box-shadow: 0 10px 30px var(--shadow); transition: box-shadow .2s;
-  }
+  .board-wrap { position: relative; width: min(92vw, 440px); aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--card-line); border-radius: 22px; padding: 10px; box-shadow: 0 10px 30px var(--shadow); transition: box-shadow .2s; z-index: 3; }
   .board-wrap.flash { box-shadow: 0 0 0 2px var(--sand), 0 0 30px rgba(201,168,124,0.35); }
   .board-wrap.clear-flash { box-shadow: 0 0 0 2px var(--green), 0 0 40px rgba(168,195,160,0.5); }
-  .board {
-    position: relative; width: 100%; height: 100%;
-    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-    gap: 4px; background: var(--grid-bg); border-radius: 14px; padding: 4px; overflow: hidden;
-  }
-  .cell {
-    border-radius: 12px; background: var(--empty);
-    transition: background .08s, transform .08s;
-  }
-  .cell.filled {
-    background: var(--c, #c9a87c);
-    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.10), inset 0 2px 0 rgba(255,255,255,0.35), 0 2px 4px var(--shadow);
-    outline: 1px solid var(--outline);
-  }
+  .board { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 4px; background: var(--grid-bg); border-radius: 14px; padding: 4px; overflow: hidden; }
+  .cell { border-radius: 12px; background: var(--empty); transition: background .08s, transform .08s; }
+  .cell.filled { background: var(--c, #c9a87c); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12), inset 0 2px 0 rgba(255,255,255,0.35), 0 2px 4px var(--shadow); outline: 1px solid var(--outline); }
   .cell.clearing { animation: pop .26s ease forwards; }
-  @keyframes pop {
-    0% { transform: scale(1); filter: brightness(1); }
-    40% { transform: scale(1.15); filter: brightness(1.3); }
-    100% { transform: scale(0.15); opacity: 0; }
-  }
+  @keyframes pop { 0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(1.15); filter: brightness(1.3); } 100% { transform: scale(0.15); opacity: 0; } }
   .cell.preview-bomb { background: var(--pink) !important; opacity: 0.6; }
-  .cell.preview-row { background: var(--blue, #9ab6c8) !important; opacity: 0.6; }
-
-  .tray { width: min(92vw, 440px); display: flex; justify-content: space-around; align-items: center; gap: 8px; min-height: 84px; }
+  .cell.preview-row { background: #9ab6c8 !important; opacity: 0.6; }
+  .tray { width: min(92vw, 440px); display: flex; justify-content: space-around; align-items: center; gap: 8px; min-height: 84px; position: relative; z-index: 3; }
   .piece-slot { width: 100px; height: 80px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
   .piece-slot.dragging { opacity: 0.2; }
   .piece { display: grid; gap: 3px; pointer-events: none; }
   .pcell { width: 17px; height: 17px; border-radius: 5px; }
-  .pcell.on {
-    background: var(--c, #c9a87c);
-    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.35);
-    outline: 1px solid var(--outline);
-  }
+  .pcell.on { background: var(--c, #c9a87c); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.35); outline: 1px solid var(--outline); }
   .pcell.off { background: transparent; }
-
-  .ghost {
-    position: fixed; z-index: 9999; pointer-events: none;
-    display: grid; gap: 4px;
-    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.18));
-    will-change: left, top;
-  }
+  .ghost { position: fixed; z-index: 9999; pointer-events: none; display: grid; gap: 4px; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.18)); will-change: left, top; }
   .ghost .gcell { border-radius: 8px; }
-  .ghost .gcell.on {
-    background: var(--c, #c9a87c);
-    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.10), inset 0 2px 0 rgba(255,255,255,0.35);
-    outline: 1px solid var(--outline);
-  }
-
+  .ghost .gcell.on { background: var(--c, #c9a87c); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12), inset 0 2px 0 rgba(255,255,255,0.35); outline: 1px solid var(--outline); }
   .particle { position: fixed; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; z-index: 9000; animation: fly .65s ease-out forwards; }
   @keyframes fly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
-
   .explosion-ring { position: fixed; border-radius: 50%; border: 3px solid var(--pink); pointer-events: none; z-index: 8800; transform: translate(-50%, -50%) scale(0.2); animation: ringExpand .5s ease-out forwards; }
   @keyframes ringExpand { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
-
   .car-sprite { position: fixed; z-index: 8900; font-size: 26px; pointer-events: none; transform: translate(-50%, -50%); animation: carDrive .55s linear forwards; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25)); }
   @keyframes carDrive { 0% { left: var(--from); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: var(--to); opacity: 0; } }
-
   .flash-screen { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8000; transition: opacity .2s; }
   body.dark .flash-screen { background: #e8e6e1; }
   .flash-screen.show { opacity: 0.4; }
   .big-text { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(0.6); font-size: 36px; font-weight: 900; color: var(--green); text-shadow: 0 3px 0 rgba(0,0,0,0.08); z-index: 8500; pointer-events: none; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; }
   .big-text.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
   .pop-word { position: fixed; z-index: 8600; pointer-events: none; font-weight: 900; font-size: 24px; color: var(--sand); text-shadow: 0 2px 0 rgba(0,0,0,0.08); transform: translate(-50%, -50%) scale(0.5) rotate(-5deg); opacity: 0; animation: wordPop .85s ease-out forwards; white-space: nowrap; }
   @keyframes wordPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-8deg); } 30% { opacity: 1; transform: translate(-50%, -70%) scale(1.12) rotate(-3deg); } 70% { opacity: 1; transform: translate(-50%, -110%) scale(1) rotate(2deg); } 100% { opacity: 0; transform: translate(-50%, -150%) scale(0.9) rotate(5deg); } }
-
   .cat { position: fixed; right: 16px; bottom: 16px; width: 92px; height: 92px; z-index: 50; pointer-events: auto; cursor: pointer; animation: catBob 2.6s ease-in-out infinite; transform-origin: center bottom; }
   @keyframes catBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
   .cat svg { width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -204,10 +127,8 @@
   @keyframes catTilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
   @keyframes wag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
   .tail { transform-origin: 20px 60px; }
-
   .cat-hint { position: fixed; right: 16px; bottom: 112px; background: var(--card); border: 1px solid var(--card-line); border-radius: 12px; padding: 5px 10px; font-size: 11px; font-weight: 700; color: var(--muted); box-shadow: 0 6px 18px var(--shadow); pointer-events: none; opacity: 0; transition: opacity .2s; }
   .cat-hint.show { opacity: 1; }
-
   .overlay { position: fixed; inset: 0; background: rgba(77, 71, 64, 0.35); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; }
   body.dark .overlay { background: rgba(0,0,0,0.55); }
   .overlay.show { display: flex; }
@@ -216,11 +137,68 @@
   .modal p { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
   .modal button { background: var(--sand); color: #fff; border: none; border-radius: 12px; padding: 9px 22px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #a88a60; transition: transform .1s; }
   .modal button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a88a60; }
+  .secret-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 200; }
+  .secret-modal.show { display: flex; }
+  .secret-box { background: var(--card); border: 1px solid var(--card-line); border-radius: 20px; padding: 22px; text-align: center; box-shadow: 0 10px 30px var(--shadow); }
+  .secret-box input { width: 160px; padding: 8px; font-size: 20px; text-align: center; border-radius: 10px; border: 1px solid var(--card-line); background: var(--grid-bg); color: var(--text); outline: none; letter-spacing: 4px; }
+  .secret-box button { margin: 10px 4px 0; padding: 7px 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; }
+
+  /* --- секретный фон 67 --- */
+  body.secret67 {
+    background: #8a8a8a !important;
+    --bg: #8a8a8a;
+    --card: #a5a5a5;
+    --card-line: #6f6f6f;
+    --grid-bg: #7c7c7c;
+    --empty: #6f6f6f;
+    --text: #101010;
+    --muted: #2c2c2c;
+    --sand: #f0d080;
+    --sand-soft: #9a9a8a;
+    --green: #b8e0a8;
+    --pink: #f0a8b8;
+    --yellow: #f5d878;
+    --outline: rgba(0, 0, 0, 0.55);
+    --shadow: rgba(0, 0, 0, 0.35);
+  }
+  body.secret67 .cell.filled {
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.45), 0 0 0 2px #ffffff, 0 4px 8px rgba(0,0,0,0.3);
+    outline: 2px solid rgba(0,0,0,0.5);
+  }
+  body.secret67 .pcell.on {
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.45), 0 0 0 2px #ffffff;
+    outline: 2px solid rgba(0,0,0,0.5);
+  }
+  body.secret67 .ghost .gcell.on {
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.45), 0 0 0 2px #ffffff;
+    outline: 2px solid rgba(0,0,0,0.5);
+  }
+  #secretBg {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    display: none; overflow: hidden;
+  }
+  body.secret67 #secretBg { display: block; }
+  .secret-line {
+    position: absolute;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.35);
+    text-shadow: 0 0 10px rgba(0,0,0,0.18);
+    white-space: nowrap;
+    letter-spacing: 4px;
+    user-select: none;
+  }
 </style>
 </head>
 <body>
+<div id="secretBg" aria-hidden="true"></div>
+
 <div class="credit">Игра сделана Vex</div>
-<div class="theme-btn" id="themeBtn">🌙</div>
+
+<div class="top-btns">
+  <button class="round-btn" id="secretBtn" title="Секрет">🔒</button>
+  <button class="round-btn" id="soundBtn" title="Звук">🔊</button>
+  <button class="round-btn" id="themeBtn" title="Тема">🌙</button>
+</div>
 
 <div id="app">
   <div class="top">
@@ -233,12 +211,10 @@
       </svg>
       Block <span class="crush">Crush</span> <span class="crazy">Crazy</span>
     </div>
-
     <div class="score-row">
       <div class="score-box"><div class="label">Счёт</div><div class="val" id="score">0</div></div>
       <div class="record-box" id="recordBox"><div class="label">Рекорд</div><div class="val" id="record">0</div></div>
     </div>
-
     <div class="boost-wrap" id="boostWrap">
       <span class="boost-label">Буст</span>
       <div class="boost-bar"><div class="boost-fill" id="boostFill"></div></div>
@@ -264,6 +240,17 @@
   </div>
 </div>
 
+<div class="secret-modal" id="secretModal">
+  <div class="secret-box">
+    <div style="margin-bottom:10px;font-weight:800;">Секретный код</div>
+    <input id="secretInput" maxlength="4" inputmode="numeric" autocomplete="off">
+    <div>
+      <button id="secretOk">ОК</button>
+      <button id="secretCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
 <div class="flash-screen" id="flashScreen"></div>
 <div class="big-text" id="bigText"></div>
 <div class="cat-hint" id="catHint">Нужно 500 очков</div>
@@ -285,8 +272,67 @@
 </div>
 
 <script>
+// ================= ЗВУКИ =================
+const Sound = (() => {
+  let ctx = null, enabled = true;
+  try { enabled = localStorage.getItem("bcc_sound") !== "off"; } catch {}
+  function ensure() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+  }
+  function tone(freq, dur, type = "sine", vol = 0.12, delay = 0, slideTo = null) {
+    if (!enabled) return;
+    ensure();
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  function noise(dur, vol = 0.1, delay = 0, filterFreq = 1200) {
+    if (!enabled) return;
+    ensure();
+    const t0 = ctx.currentTime + delay;
+    const bufferSize = ctx.sampleRate * dur;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buffer;
+    const filt = ctx.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = filterFreq;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt).connect(gain).connect(ctx.destination);
+    src.start(t0);
+  }
+  return {
+    setEnabled(v) { enabled = v; try { localStorage.setItem("bcc_sound", v ? "on" : "off"); } catch {} },
+    isEnabled() { return enabled; },
+    placeBlock() { tone(420, 0.08, "sine", 0.10); tone(620, 0.06, "triangle", 0.06, 0.02); },
+    lineBreak() { tone(520, 0.10, "triangle", 0.10); tone(680, 0.10, "triangle", 0.09, 0.06); tone(860, 0.14, "sine", 0.08, 0.12); noise(0.18, 0.05, 0.02, 1800); },
+    bomb() { noise(0.45, 0.25, 0, 900); tone(90, 0.45, "sine", 0.22, 0, 40); tone(140, 0.25, "sawtooth", 0.10, 0.02, 60); },
+    rowCar() { tone(160, 0.20, "sawtooth", 0.08, 0, 220); tone(220, 0.35, "sawtooth", 0.07, 0.10, 120); noise(0.40, 0.08, 0.05, 700); },
+    joker() { tone(520, 0.09, "sine", 0.10); tone(780, 0.09, "sine", 0.09, 0.07); tone(1040, 0.12, "triangle", 0.08, 0.14); },
+    feedCat() { tone(660, 0.09, "sine", 0.10); tone(880, 0.10, "sine", 0.09, 0.08); tone(1100, 0.12, "triangle", 0.08, 0.16); },
+    catDance() { [523, 659, 784, 659, 523, 784, 880, 784].forEach((n, i) => tone(n, 0.11, "triangle", 0.09, i * 0.11)); },
+    gameOver() { tone(300, 0.20, "sine", 0.10); tone(240, 0.25, "sine", 0.10, 0.15); tone(180, 0.40, "sine", 0.10, 0.32); },
+    secret() { [660, 880, 1100, 1320].forEach((n, i) => tone(n, 0.12, "triangle", 0.1, i * 0.1)); }
+  };
+})();
+
+const soundBtn = document.getElementById("soundBtn");
+function syncSoundBtn() { soundBtn.textContent = Sound.isEnabled() ? "🔊" : "🔇"; }
+syncSoundBtn();
+soundBtn.addEventListener("pointerdown", e => { e.preventDefault(); Sound.setEnabled(!Sound.isEnabled()); syncSoundBtn(); });
+
+// ================= ИГРА =================
 const SIZE = 8;
-const BLOCK_COLORS = ["#d5a4ae", "#cdaa78", "#a6c09e", "#9ab6c8", "#e4c68a", "#b6a6c6"];
+const BASE_COLORS = ["#e05a5a", "#5abf6a", "#5a8fe0", "#e0b84a", "#b07ae0", "#e07ab0"];
+let BLOCK_COLORS = BASE_COLORS.slice();
 const RECORD_KEY = "block_crush_crazy_record_v3";
 const THEME_KEY = "bcc_theme";
 
@@ -302,7 +348,6 @@ const SHAPES = [
   [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]],
   [[1,0],[1,1],[0,1]], [[0,1],[1,1],[1,0]],
 ];
-
 const WORDS = {
   1: ["Nice", "Good", "Cool", "Okay"],
   2: ["Great", "Wow", "Sweet", "Bravo"],
@@ -310,20 +355,11 @@ const WORDS = {
   4: ["CRAZY!", "UNREAL!", "GODLIKE", "MEGA"],
 };
 
-let board = [];
-let score = 0;
-let record = 0;
-let tray = [];
-let dragging = null;
-let ghost = null;
-let ghostPos = {x: 0, y: 0};
-let smoothPos = {x: 0, y: 0};
+let board = [], score = 0, record = 0, tray = [];
+let dragging = null, ghost = null;
+let ghostPos = {x: 0, y: 0}, smoothPos = {x: 0, y: 0};
 let gameOver = false;
-
-let boostLevel = 0;
-let boostProgress = 0;
-let turnsWithoutLines = 0;
-
+let boostLevel = 0, boostProgress = 0, turnsWithoutLines = 0;
 let activeTool = null;
 let bombReadyAt = 0, rowReadyAt = 0, jokerReadyAt = 0;
 
@@ -341,6 +377,10 @@ const finalText = document.getElementById("finalText");
 const themeBtn = document.getElementById("themeBtn");
 const catEl = document.getElementById("cat");
 const catHint = document.getElementById("catHint");
+const secretBtn = document.getElementById("secretBtn");
+const secretModal = document.getElementById("secretModal");
+const secretInput = document.getElementById("secretInput");
+const secretBg = document.getElementById("secretBg");
 
 function loadData() {
   try { record = parseInt(localStorage.getItem(RECORD_KEY) || "0", 10); } catch { record = 0; }
@@ -378,7 +418,6 @@ function hasAnyMove() {
   for (const p of tray) if (!p.used && anyPlace(p.shape)) return true;
   return false;
 }
-
 function findHelpingShape() {
   const cands = [];
   for (let r = 0; r < SIZE; r++) {
@@ -397,9 +436,8 @@ function findHelpingShape() {
     const sh = shape.length, sw = shape[0].length;
     for (let sr = 0; sr <= SIZE - sh; sr++) for (let sc = 0; sc <= SIZE - sw; sc++) {
       let ok = true;
-      for (let r = 0; r < sh && ok; r++) for (let c = 0; c < sw && ok; c++) {
+      for (let r = 0; r < sh && ok; r++) for (let c = 0; c < sw && ok; c++)
         if (shape[r][c] && board[sr + r][sc + c] !== null) ok = false;
-      }
       if (!ok) continue;
       let covered = 0;
       for (const e of pick.empty) {
@@ -416,7 +454,6 @@ function findHelpingShape() {
   }
   return null;
 }
-
 function pickShape() {
   if (Math.random() < 0.45) {
     const fit = findHelpingShape();
@@ -426,7 +463,6 @@ function pickShape() {
   if (valid.length && Math.random() < 0.85) return valid[Math.floor(Math.random() * valid.length)];
   return SHAPES[Math.floor(Math.random() * SHAPES.length)];
 }
-
 function newTray() {
   tray = [];
   for (let i = 0; i < 3; i++) tray.push({shape: pickShape(), color: randomColor(), used: false});
@@ -440,7 +476,6 @@ function checkTrayPlayable() {
     }
   }
 }
-
 function renderTray() {
   trayEl.innerHTML = "";
   tray.forEach((piece, idx) => {
@@ -465,7 +500,6 @@ function renderTray() {
     trayEl.appendChild(slot);
   });
 }
-
 function renderBoard() {
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
     const el = cellEl(r, c);
@@ -474,14 +508,12 @@ function renderBoard() {
     if (v) el.style.setProperty("--c", v); else el.style.removeProperty("--c");
   }
 }
-
 function updateBoostUI() {
   boostProgress = Math.max(0, Math.min(5, boostProgress));
   boostFill.style.width = (boostProgress / 5 * 100) + "%";
   boostMultEl.textContent = "x" + (1 + boostLevel);
   boostWrap.classList.toggle("max", boostLevel >= 4);
 }
-
 function registerLines(lines) {
   turnsWithoutLines = 0;
   boostProgress += lines;
@@ -493,7 +525,6 @@ function registerTurn() {
   turnsWithoutLines++;
   if (turnsWithoutLines >= 5) { boostLevel = 0; boostProgress = 0; turnsWithoutLines = 0; updateBoostUI(); }
 }
-
 function updateRecordLive() {
   if (score > record) {
     record = score;
@@ -538,6 +569,7 @@ function checkLines() {
 
   const lines = fullRows.length + fullCols.length;
   registerLines(lines);
+  Sound.lineBreak();
 
   const cells = new Set();
   fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) cells.add(r * SIZE + c); });
@@ -555,16 +587,13 @@ function checkLines() {
   spawnPopWord(lines, sx / cnt, sy / cnt);
   boardWrap.classList.add("flash");
   setTimeout(() => boardWrap.classList.remove("flash"), 240);
-
   addScore(Math.round(cells.size * 10 * (1 + boostLevel)));
 
   setTimeout(() => {
     fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) board[r][c] = null; });
     fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) board[r][c] = null; });
     renderBoard();
-
     if (board.every(row => row.every(v => v === null))) fullClearEffect();
-
     if (tray.every(p => p.used)) newTray();
     checkTrayPlayable();
     if (!hasAnyMove()) endGame();
@@ -587,6 +616,7 @@ function endGame() {
   gameOver = true;
   finalText.textContent = `Твой счёт: ${score} · Рекорд: ${record}`;
   overlay.classList.add("show");
+  Sound.gameOver();
 }
 
 function restart() {
@@ -602,21 +632,16 @@ function restart() {
   renderBoard();
 }
 
-// --- инструменты ---
-function useBomb() {
-  if (performance.now() < bombReadyAt) return;
-  activeTool = activeTool === "bomb" ? null : "bomb";
-}
-function useRow() {
-  if (performance.now() < rowReadyAt) return;
-  activeTool = activeTool === "row" ? null : "row";
-}
+function useBomb() { if (performance.now() < bombReadyAt) return; activeTool = activeTool === "bomb" ? null : "bomb"; if (activeTool) Sound.joker(); }
+function useRow() { if (performance.now() < rowReadyAt) return; activeTool = activeTool === "row" ? null : "row"; if (activeTool) Sound.joker(); }
 function useJoker() {
   if (performance.now() < jokerReadyAt) return;
   jokerReadyAt = performance.now() + 20000;
   for (const p of tray) if (!p.used) { p.shape = pickShape(); p.color = randomColor(); }
   renderTray();
+  Sound.joker();
 }
+
 function applyBomb(r, c) {
   if (gameOver || performance.now() < bombReadyAt) return;
   const cells = [];
@@ -629,6 +654,7 @@ function applyBomb(r, c) {
     }
   }
   if (!hit) return;
+  Sound.bomb();
   const centerEl = cellEl(Math.max(0, Math.min(SIZE - 1, r)), Math.max(0, Math.min(SIZE - 1, c)));
   const rect = centerEl.getBoundingClientRect();
   const ring = document.createElement("div");
@@ -638,12 +664,16 @@ function applyBomb(r, c) {
   ring.style.width = ring.style.height = "120px";
   document.body.appendChild(ring);
   setTimeout(() => ring.remove(), 520);
+  let broken = 0;
   cells.forEach(([br, bc]) => {
     if (board[br][bc]) {
+      broken++;
       const er = cellEl(br, bc).getBoundingClientRect();
       spawnParticles(er.left + er.width / 2, er.top + er.height / 2, board[br][bc], 4);
+      clearingAdd(br, bc);
     }
   });
+  addScore(broken * 10 * (1 + boostLevel));
   bombReadyAt = performance.now() + 15000;
   activeTool = null;
   cells.forEach(([br, bc]) => board[br][bc] = null);
@@ -654,6 +684,7 @@ function applyBomb(r, c) {
 function applyRow(r) {
   if (gameOver || performance.now() < rowReadyAt) return;
   if (!board[r].some(v => v)) return;
+  Sound.rowCar();
   const first = cellEl(r, 0).getBoundingClientRect();
   const last = cellEl(r, SIZE - 1).getBoundingClientRect();
   const car = document.createElement("div");
@@ -664,12 +695,16 @@ function applyRow(r) {
   car.style.setProperty("--to", (last.right + 30) + "px");
   document.body.appendChild(car);
   setTimeout(() => car.remove(), 600);
+  let broken = 0;
   for (let c = 0; c < SIZE; c++) {
     if (board[r][c]) {
+      broken++;
       const er = cellEl(r, c).getBoundingClientRect();
       spawnParticles(er.left + er.width / 2, er.top + er.height / 2, board[r][c], 3);
+      clearingAdd(r, c);
     }
   }
+  addScore(broken * 10 * (1 + boostLevel));
   rowReadyAt = performance.now() + 30000;
   activeTool = null;
   for (let c = 0; c < SIZE; c++) board[r][c] = null;
@@ -677,20 +712,23 @@ function applyRow(r) {
   checkLines();
 }
 
-// --- перетаскивание ---
+function clearingAdd(r, c) {
+  const el = cellEl(r, c);
+  el.classList.add("clearing");
+  setTimeout(() => el.classList.remove("clearing"), 280);
+}
+
 function startDrag(e, idx) {
   if (gameOver || activeTool) return;
   const piece = tray[idx];
   if (!piece || piece.used) return;
   e.preventDefault();
   trayEl.children[idx].classList.add("dragging");
-
   const shape = piece.shape;
   const rect = e.currentTarget.getBoundingClientRect();
   const gr = Math.max(0, Math.min(shape.length - 1, Math.floor((e.clientY - rect.top) / 20)));
   const gc = Math.max(0, Math.min(shape[0].length - 1, Math.floor((e.clientX - rect.left) / 20)));
   dragging = { piece, idx, grabRow: gr, grabCol: gc };
-
   const cellSize = Math.min(boardEl.clientWidth / SIZE, 48);
   ghost = document.createElement("div");
   ghost.className = "ghost";
@@ -703,44 +741,31 @@ function startDrag(e, idx) {
     ghost.appendChild(d);
   }));
   document.body.appendChild(ghost);
-
   ghostPos = {x: e.clientX, y: e.clientY};
   smoothPos = {x: e.clientX, y: e.clientY};
   updateGhost();
-
   window.addEventListener("pointermove", onGlobalMove, { passive: false });
   window.addEventListener("pointerup", onGlobalUp);
   window.addEventListener("pointercancel", onGlobalUp);
 }
-
 function updateGhost() {
   if (!ghost || !dragging) return;
   const cellSize = Math.min(boardEl.clientWidth / SIZE, 48);
   ghost.style.left = (smoothPos.x - dragging.grabCol * cellSize - cellSize / 2) + "px";
   ghost.style.top = (smoothPos.y - dragging.grabRow * cellSize - cellSize / 2) + "px";
 }
-
-function onGlobalMove(e) {
-  if (!dragging) return;
-  e.preventDefault();
-  ghostPos = {x: e.clientX, y: e.clientY};
-}
-
+function onGlobalMove(e) { if (!dragging) return; e.preventDefault(); ghostPos = {x: e.clientX, y: e.clientY}; }
 function getPlacement(clientX, clientY) {
   const rect = boardEl.getBoundingClientRect();
   const cellW = rect.width / SIZE, cellH = rect.height / SIZE;
-  const row = Math.floor((clientY - rect.top) / cellH);
-  const col = Math.floor((clientX - rect.left) / cellW);
-  return {row, col, rect};
+  return { row: Math.floor((clientY - rect.top) / cellH), col: Math.floor((clientX - rect.left) / cellW), rect };
 }
-
 function onGlobalUp(e) {
   if (!dragging) return;
   const { piece, idx } = dragging;
   const shape = piece.shape;
   const {row, col, rect} = getPlacement(e.clientX, e.clientY);
   const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
-
   if (inside) {
     const sr = row - dragging.grabRow;
     const sc = col - dragging.grabCol;
@@ -755,6 +780,7 @@ function onGlobalUp(e) {
           spawnParticles(er.left + er.width / 2, er.top + er.height / 2, piece.color, 2, 26, 450);
         }
       }));
+      Sound.placeBlock();
       addScore(shape.flat().filter(v => v).length * 2 * (1 + boostLevel));
       checkLines();
       if (tray.every(p => p.used)) newTray();
@@ -763,7 +789,6 @@ function onGlobalUp(e) {
       if (!hasAnyMove()) endGame();
     }
   }
-
   if (ghost) { ghost.remove(); ghost = null; }
   const slot = trayEl.children[idx];
   if (slot) slot.classList.remove("dragging");
@@ -773,23 +798,23 @@ function onGlobalUp(e) {
   dragging = null;
 }
 
-// --- кот ---
 function feedCat() {
   if (gameOver) return;
   if (score < 500) { catHint.textContent = "Нужно 500 очков"; catHint.classList.add("show"); setTimeout(() => catHint.classList.remove("show"), 1400); return; }
   if (score < 67) { catHint.textContent = "Нужно 67 очков"; catHint.classList.add("show"); setTimeout(() => catHint.classList.remove("show"), 1400); return; }
   addScore(-67);
+  Sound.feedCat();
   catEl.classList.add("dancing");
   catHint.textContent = "Танец! −67";
   catHint.classList.add("show");
   setTimeout(() => catHint.classList.remove("show"), 1400);
   setTimeout(() => catEl.classList.remove("dancing"), 2600);
+  Sound.catDance();
   const r = catEl.getBoundingClientRect();
   spawnParticles(r.left + r.width / 2, r.top + 10, "#d5a4ae", 5);
 }
 catEl.addEventListener("pointerdown", e => { e.preventDefault(); feedCat(); });
 
-// --- тема ---
 themeBtn.addEventListener("pointerdown", e => {
   e.preventDefault();
   document.body.classList.toggle("dark");
@@ -798,7 +823,91 @@ themeBtn.addEventListener("pointerdown", e => {
   try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
 });
 
-// --- обработка поля и инструментов ---
+// --- секретный фон 67 ---
+const SECRET_TEXT = "67 ЛЕХА ЭЛЬДАР СЕРЕГА 67";
+function buildSecretBg() {
+  secretBg.innerHTML = "";
+  const w = window.innerWidth, h = window.innerHeight;
+  const rows = Math.ceil(h / 90) + 1;
+  for (let i = 0; i < rows; i++) {
+    const line = document.createElement("div");
+    line.className = "secret-line";
+    line.textContent = SECRET_TEXT + "   " + SECRET_TEXT;
+    const size = 28 + (i % 3) * 12;
+    line.style.fontSize = size + "px";
+    line.style.top = (i * 90 - 10) + "px";
+    line.style.left = ((i % 2) ? -120 : 40) + "px";
+    line.style.transform = `rotate(${(i % 2 ? 1 : -1) * 2}deg)`;
+    line.style.opacity = 0.25 + (i % 3) * 0.08;
+    secretBg.appendChild(line);
+  }
+}
+function enableSecret67() {
+  buildSecretBg();
+  document.body.classList.add("secret67");
+  Sound.secret();
+}
+function disableSecrets() {
+  document.body.classList.remove("secret67", "secret6767");
+  secretBg.innerHTML = "";
+  BLOCK_COLORS = BASE_COLORS.slice();
+}
+
+function openSecret() {
+  secretInput.value = "";
+  secretModal.classList.add("show");
+  setTimeout(() => secretInput.focus(), 50);
+}
+function closeSecret() { secretModal.classList.remove("show"); }
+function applySecret() {
+  const val = secretInput.value.trim();
+  if (val === "67") {
+    disableSecrets();
+    enableSecret67();
+    closeSecret();
+  } else if (val === "6767") {
+    disableSecrets();
+    document.body.classList.add("secret6767");
+    BLOCK_COLORS = ["#676767", "#676767", "#676767", "#676767", "#676767", "#676767"];
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++)
+      if (board[r][c]) board[r][c] = "#676767";
+    for (const p of tray) if (!p.used) p.color = "#676767";
+    renderBoard();
+    renderTray();
+    Sound.secret();
+    closeSecret();
+  } else {
+    secretInput.style.borderColor = "#d06c75";
+    setTimeout(() => secretInput.style.borderColor = "", 500);
+  }
+}
+secretBtn.addEventListener("pointerdown", e => { e.preventDefault(); openSecret(); });
+document.getElementById("secretOk").addEventListener("click", applySecret);
+document.getElementById("secretCancel").addEventListener("click", closeSecret);
+secretInput.addEventListener("keydown", e => { if (e.key === "Enter") applySecret(); });
+
+// быстрый ввод 67 с клавиатуры
+let keyBuffer = "";
+window.addEventListener("keydown", e => {
+  if (document.activeElement === secretInput) return;
+  if (/^[0-9]$/.test(e.key)) {
+    keyBuffer = (keyBuffer + e.key).slice(-4);
+    if (keyBuffer.endsWith("67")) {
+      if (keyBuffer === "6767") {
+        secretInput.value = "6767";
+      } else {
+        secretInput.value = "67";
+      }
+      applySecret();
+      keyBuffer = "";
+    }
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (document.body.classList.contains("secret67")) buildSecretBg();
+});
+
 boardEl.addEventListener("pointermove", e => {
   if (!activeTool || gameOver) return;
   const {row, col} = getPlacement(e.clientX, e.clientY);
@@ -828,7 +937,6 @@ document.getElementById("toolBomb").addEventListener("pointerdown", e => { e.pre
 document.getElementById("toolRow").addEventListener("pointerdown", e => { e.preventDefault(); useRow(); });
 document.getElementById("toolJoker").addEventListener("pointerdown", e => { e.preventDefault(); useJoker(); });
 
-// --- анимационный цикл ---
 function loop() {
   if (dragging && ghost) {
     const k = 0.22;
@@ -836,7 +944,6 @@ function loop() {
     smoothPos.y += (ghostPos.y - smoothPos.y) * k;
     updateGhost();
   }
-
   const now = performance.now();
   const bLeft = Math.max(0, Math.ceil((bombReadyAt - now) / 1000));
   const rLeft = Math.max(0, Math.ceil((rowReadyAt - now) / 1000));
@@ -847,13 +954,11 @@ function loop() {
   document.getElementById("cdRow").textContent = rLeft > 0 ? rLeft : "";
   document.getElementById("cdJoker").style.display = jLeft > 0 ? "flex" : "none";
   document.getElementById("cdJoker").textContent = jLeft > 0 ? jLeft : "";
-
   document.getElementById("toolBomb").classList.toggle("ready", bLeft === 0);
   document.getElementById("toolRow").classList.toggle("ready", rLeft === 0);
   document.getElementById("toolJoker").classList.toggle("ready", jLeft === 0);
   document.getElementById("toolBomb").classList.toggle("active", activeTool === "bomb");
   document.getElementById("toolRow").classList.toggle("active", activeTool === "row");
-
   requestAnimationFrame(loop);
 }
 

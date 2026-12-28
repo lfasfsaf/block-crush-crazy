@@ -1,1111 +1,931 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Block Crush Crazy</title>
-<style>
-  :root {
-    --bg: #f7f4ef;
-    --bg-2: #ece6dc;
-    --card: #ffffff;
-    --card-2: #f3efe8;
-    --line: #d8d1c4;
-    --text: #4d4740;
-    --muted: #9b9386;
-    --pastel-green: #a8c3a0;
-    --pastel-blue: #9fb8c9;
-    --pastel-pink: #d6a8b0;
-    --pastel-yellow: #e3c98f;
-    --sand: #c9a87c;
-    --sand-soft: #efe1c8;
-    --shadow: 0 8px 26px rgba(90, 70, 50, 0.10);
-    --tooltip-bg: #ffffff;
-    --tooltip-text: #4d4740;
-    --preview-bomb: rgba(214, 168, 176, 0.45);
-    --preview-row: rgba(159, 184, 201, 0.45);
-    --empty-cell: #ece6dc;
-    --block-shadow: rgba(0,0,0,0.10);
-    --block-highlight: rgba(255,255,255,0.35);
-  }
-  body.dark {
-    --bg: #15161a;
-    --bg-2: #0f1013;
-    --card: #1e2026;
-    --card-2: #262932;
-    --line: #343844;
-    --text: #e8e6e1;
-    --muted: #8e8b84;
-    --pastel-green: #8fb887;
-    --pastel-blue: #86a6bd;
-    --pastel-pink: #c78f9a;
-    --pastel-yellow: #d4b87a;
-    --sand: #c2a070;
-    --sand-soft: #3a3327;
-    --shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
-    --tooltip-bg: #262932;
-    --tooltip-text: #e8e6e1;
-    --preview-bomb: rgba(199, 143, 154, 0.45);
-    --preview-row: rgba(134, 166, 189, 0.45);
-    --empty-cell: #2a2d36;
-    --block-shadow: rgba(0,0,0,0.35);
-    --block-highlight: rgba(255,255,255,0.18);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; height: 100%;
-    background: radial-gradient(circle at 30% 20%, var(--card), var(--bg) 55%, var(--bg-2));
-    color: var(--text);
-    font-family: "Segoe UI", -apple-system, Roboto, sans-serif;
-    overflow: hidden;
-    user-select: none;
-    transition: background .3s, color .3s;
-  }
-  #app {
-    height: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 10px; gap: 8px;
-    position: relative;
-  }
-  .credit {
-    position: fixed; top: 8px; left: 10px;
-    font-size: 10px; color: var(--muted);
-    z-index: 60; pointer-events: none; letter-spacing: 0.3px;
-  }
-  .theme-btn {
-    position: fixed; top: 8px; right: 10px;
-    width: 36px; height: 36px; border-radius: 50%;
-    background: var(--card); border: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 17px; cursor: pointer; z-index: 60;
-    box-shadow: var(--shadow); transition: transform .15s;
-  }
-  .theme-btn:active { transform: scale(0.92); }
+# language: Python 3.10+, file: block_crush_tk.py, target: Windows/Linux/macOS
+# только стандартная библиотека: tkinter, random, math, json, os, time
 
-  .top { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
-  .brand svg { width: 26px; height: 26px; }
-  .brand .crush { color: var(--sand); }
-  .brand .crazy { color: var(--pastel-pink); }
+import tkinter as tk
+import random
+import math
+import json
+import os
+import time
 
-  .score-row { display: flex; align-items: stretch; gap: 10px; }
-  .score-box, .record-box {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 7px 20px; text-align: center; box-shadow: var(--shadow);
-    transition: box-shadow .2s, transform .15s;
-  }
-  .score-box { min-width: 140px; }
-  .record-box { min-width: 110px; background: linear-gradient(160deg, var(--card), var(--sand-soft)); border-color: var(--sand); }
-  .record-box.bump { box-shadow: 0 0 0 2px var(--sand), 0 0 22px rgba(201,168,124,0.45); transform: translateY(-2px); }
-  .score-box .label, .record-box .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
-  .score-box .val { font-size: 28px; font-weight: 900; line-height: 1.05; }
-  .record-box .val { font-size: 21px; font-weight: 800; line-height: 1.1; color: var(--sand); }
+SIZE = 8
+GAP = 4
+FPS = 60
+FRAME_MS = 1000 // FPS
 
-  .boost-wrap { width: 100%; max-width: 440px; display: flex; align-items: center; gap: 10px; padding: 0 4px; }
-  .boost-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); white-space: nowrap; }
-  .boost-bar { flex: 1; height: 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line); overflow: hidden; position: relative; }
-  .boost-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--pastel-green), var(--pastel-blue), var(--pastel-yellow)); transition: width .25s ease; border-radius: 10px; }
-  .boost-mult { font-size: 13px; font-weight: 900; color: var(--sand); min-width: 40px; text-align: right; }
-  .boost-wrap.max .boost-fill { background: linear-gradient(90deg, var(--pastel-yellow), var(--sand)); }
+RECORD_FILE = "bcc_record.json"
+THEME_FILE = "bcc_theme.json"
 
-  .tools { width: 100%; max-width: 440px; display: flex; justify-content: space-between; gap: 8px; position: relative; }
-  .tool {
-    flex: 1; position: relative; background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; padding: 8px 6px 7px;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    cursor: pointer; box-shadow: var(--shadow); transition: transform .12s, border-color .15s; overflow: visible;
-  }
-  .tool:active { transform: scale(0.96); }
-  .tool .ico { font-size: 20px; line-height: 1; }
-  .tool .name { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
-  .tool .cd {
-    position: absolute; inset: 0; background: rgba(247,244,239,0.72);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 900; color: var(--text); pointer-events: none; border-radius: 14px;
-  }
-  body.dark .tool .cd { background: rgba(21,22,26,0.78); }
-  .tool.ready .ico { filter: drop-shadow(0 0 6px rgba(201,168,124,0.45)); }
-  .tool.active { border-color: var(--sand); box-shadow: 0 0 0 2px var(--sand-soft), var(--shadow); }
-
-  .tool-tip {
-    position: absolute; bottom: calc(100% + 8px); left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    background: var(--tooltip-bg); color: var(--tooltip-text);
-    border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px;
-    font-size: 11px; line-height: 1.35; box-shadow: var(--shadow);
-    white-space: nowrap; opacity: 0; pointer-events: none;
-    transition: opacity .15s, transform .15s; z-index: 70;
-  }
-  .tool:hover .tool-tip, .tool.show-tip .tool-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  .board-wrap {
-    position: relative; width: min(92vw, 440px); aspect-ratio: 1 / 1;
-    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
-    padding: 10px; box-shadow: var(--shadow); transition: box-shadow .2s;
-  }
-  .board-wrap.flash { box-shadow: 0 0 0 2px var(--sand), 0 0 30px rgba(201,168,124,0.35); }
-  .board-wrap.clear-flash { box-shadow: 0 0 0 2px var(--pastel-green), 0 0 40px rgba(168,195,160,0.5); }
-  .board {
-    position: relative; width: 100%; height: 100%;
-    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-    gap: 4px; background: var(--card-2); border-radius: 14px; padding: 4px; overflow: hidden;
-  }
-  .cell { border-radius: 8px; background: var(--empty-cell); transition: background .08s, transform .08s; }
-  .cell.filled { background: var(--c, #c9a87c); box-shadow: inset 0 -3px 0 var(--block-shadow), inset 0 2px 0 var(--block-highlight); }
-  .cell.clearing { animation: pop .26s ease forwards; }
-  @keyframes pop { 0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(1.15); filter: brightness(1.3); } 100% { transform: scale(0.15); opacity: 0; } }
-  .cell.preview-bomb { background: var(--preview-bomb) !important; }
-  .cell.preview-row { background: var(--preview-row) !important; }
-
-  .tray { width: min(92vw, 440px); display: flex; justify-content: space-around; align-items: center; gap: 8px; min-height: 84px; }
-  .piece-slot { width: 100px; height: 80px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
-  .piece-slot.dragging { opacity: 0.2; }
-  .piece { display: grid; gap: 3px; pointer-events: none; }
-  .pcell { width: 17px; height: 17px; border-radius: 5px; }
-  .pcell.on { background: var(--c, #c9a87c); box-shadow: inset 0 -2px 0 var(--block-shadow), inset 0 1px 0 var(--block-highlight); }
-  .pcell.off { background: transparent; }
-
-  .ghost {
-    position: fixed; z-index: 9999; pointer-events: none;
-    display: grid; gap: 4px; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.18));
-    will-change: left, top;
-  }
-  .ghost .gcell { border-radius: 6px; }
-  .ghost .gcell.on { background: var(--c, #c9a87c); box-shadow: inset 0 -3px 0 var(--block-shadow), inset 0 2px 0 var(--block-highlight); }
-
-  .particle { position: fixed; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; z-index: 9000; animation: fly .65s ease-out forwards; }
-  @keyframes fly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
-
-  .explosion-ring { position: fixed; border-radius: 50%; border: 3px solid var(--pastel-pink); pointer-events: none; z-index: 8800; transform: translate(-50%, -50%) scale(0.2); animation: ringExpand .5s ease-out forwards; }
-  @keyframes ringExpand { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
-  .explosion-core { position: fixed; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, var(--pastel-pink) 45%, transparent 70%); pointer-events: none; z-index: 8850; transform: translate(-50%, -50%) scale(0.5); animation: coreFlash .35s ease-out forwards; }
-  @keyframes coreFlash { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
-
-  .car-sprite { position: fixed; z-index: 8900; font-size: 26px; pointer-events: none; transform: translate(-50%, -50%); animation: carDrive .55s linear forwards; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25)); }
-  @keyframes carDrive { 0% { left: var(--from); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: var(--to); opacity: 0; } }
-
-  .flash-screen { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8000; transition: opacity .2s; }
-  body.dark .flash-screen { background: #e8e6e1; }
-  .flash-screen.show { opacity: 0.4; }
-  .big-text { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(0.6); font-size: 36px; font-weight: 900; color: var(--pastel-green); text-shadow: 0 3px 0 rgba(0,0,0,0.08); z-index: 8500; pointer-events: none; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; }
-  .big-text.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-  .pop-word { position: fixed; z-index: 8600; pointer-events: none; font-weight: 900; font-size: 24px; color: var(--sand); text-shadow: 0 2px 0 rgba(0,0,0,0.08); transform: translate(-50%, -50%) scale(0.5) rotate(-5deg); opacity: 0; animation: wordPop .85s ease-out forwards; white-space: nowrap; }
-  @keyframes wordPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-8deg); } 30% { opacity: 1; transform: translate(-50%, -70%) scale(1.12) rotate(-3deg); } 70% { opacity: 1; transform: translate(-50%, -110%) scale(1) rotate(2deg); } 100% { opacity: 0; transform: translate(-50%, -150%) scale(0.9) rotate(5deg); } }
-
-  .cat { position: fixed; right: 16px; bottom: 16px; width: 92px; height: 92px; z-index: 50; pointer-events: auto; cursor: pointer; animation: catBob 2.6s ease-in-out infinite; transform-origin: center bottom; }
-  @keyframes catBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-  .cat svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-  .cat .eye { animation: blink 4s infinite; transform-origin: center; }
-  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-  .cat.happy .tail { animation: wag .35s ease-in-out infinite; transform-origin: 20px 60px; }
-  @keyframes wag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
-  .cat.dancing { animation: catDance .55s ease-in-out infinite !important; }
-  @keyframes catDance { 0% { transform: translateY(0) rotate(0deg) scale(1); } 20% { transform: translateY(-8px) rotate(-8deg) scale(1.06); } 40% { transform: translateY(0) rotate(8deg) scale(1); } 60% { transform: translateY(-6px) rotate(-6deg) scale(1.05); } 80% { transform: translateY(0) rotate(6deg) scale(1); } 100% { transform: translateY(0) rotate(0deg) scale(1); } }
-  .cat.dancing .tail { animation: wag .22s ease-in-out infinite; }
-  .cat.dancing svg { animation: catTilt .55s ease-in-out infinite; }
-  @keyframes catTilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-
-  .cat-hint { position: fixed; right: 16px; bottom: 112px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 5px 10px; font-size: 11px; font-weight: 700; color: var(--muted); box-shadow: var(--shadow); pointer-events: none; opacity: 0; transition: opacity .2s; }
-  .cat-hint.show { opacity: 1; }
-
-  .overlay { position: fixed; inset: 0; background: rgba(77, 71, 64, 0.35); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; }
-  body.dark .overlay { background: rgba(0,0,0,0.55); }
-  .overlay.show { display: flex; }
-  .modal { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; text-align: center; box-shadow: var(--shadow); max-width: 320px; }
-  .modal h2 { margin: 0 0 8px; font-size: 22px; }
-  .modal p { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
-  .modal button { background: var(--sand); color: #fff; border: none; border-radius: 12px; padding: 9px 22px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #a88a60; transition: transform .1s; }
-  .modal button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a88a60; }
-</style>
-</head>
-<body>
-<div class="credit">Игра сделана Vex</div>
-<div class="theme-btn" id="themeBtn" title="Сменить тему">🌙</div>
-
-<div id="app">
-  <div class="top">
-    <div class="brand">
-      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <rect x="6" y="6" width="22" height="22" rx="5" fill="#c9a87c"/>
-        <rect x="36" y="6" width="22" height="22" rx="5" fill="#a8c3a0"/>
-        <rect x="6" y="36" width="22" height="22" rx="5" fill="#9fb8c9"/>
-        <rect x="36" y="36" width="22" height="22" rx="5" fill="#d6a8b0"/>
-      </svg>
-      Block <span class="crush">Crush</span> <span class="crazy">Crazy</span>
-    </div>
-
-    <div class="score-row">
-      <div class="score-box">
-        <div class="label">Счёт</div>
-        <div class="val" id="score">0</div>
-      </div>
-      <div class="record-box" id="recordBox">
-        <div class="label">Рекорд</div>
-        <div class="val" id="record">0</div>
-      </div>
-    </div>
-
-    <div class="boost-wrap" id="boostWrap">
-      <span class="boost-label">Буст</span>
-      <div class="boost-bar"><div class="boost-fill" id="boostFill"></div></div>
-      <span class="boost-mult" id="boostMult">x1</span>
-    </div>
-  </div>
-
-  <div class="tools">
-    <div class="tool" id="toolBomb">
-      <span class="ico">💣</span>
-      <span class="name">Бомба</span>
-      <div class="cd" id="cdBomb">15</div>
-      <div class="tool-tip">Бомба: взрывает зону 3×3. Перезарядка 15 сек.</div>
-    </div>
-    <div class="tool" id="toolRow">
-      <span class="ico">🚗</span>
-      <span class="name">Машина</span>
-      <div class="cd" id="cdRow">30</div>
-      <div class="tool-tip">Машина: ломает один ряд по горизонтали. Перезарядка 30 сек.</div>
-    </div>
-    <div class="tool" id="toolJoker">
-      <span class="ico">🃏</span>
-      <span class="name">Джокер</span>
-      <div class="cd" id="cdJoker">0</div>
-      <div class="tool-tip">Джокер: заменяет три фигуры на новые. Перезарядка 20 сек.</div>
-    </div>
-  </div>
-
-  <div class="board-wrap" id="boardWrap">
-    <div class="board" id="board"></div>
-  </div>
-
-  <div class="tray" id="tray"></div>
-</div>
-
-<div class="overlay" id="overlay">
-  <div class="modal">
-    <h2>Игра окончена</h2>
-    <p id="finalText">Твой счёт: 0</p>
-    <button onclick="restart()">Ещё раз</button>
-  </div>
-</div>
-
-<div class="flash-screen" id="flashScreen"></div>
-<div class="big-text" id="bigText"></div>
-
-<div class="cat-hint" id="catHint">Нужно 500 очков</div>
-<div class="cat" id="cat">
-  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <path class="tail" d="M20 62 Q6 66 8 78 Q10 86 18 82" fill="none" stroke="#c9a87c" stroke-width="7" stroke-linecap="round"/>
-    <ellipse cx="48" cy="66" rx="30" ry="24" fill="#dcc09a"/>
-    <circle cx="48" cy="38" r="24" fill="#e6cca8"/>
-    <path d="M28 24 L24 8 L40 18 Z" fill="#e6cca8"/>
-    <path d="M68 24 L72 8 L56 18 Z" fill="#e6cca8"/>
-    <path d="M30 22 L28 13 L37 19 Z" fill="#f5e2c8"/>
-    <path d="M66 22 L68 13 L59 19 Z" fill="#f5e2c8"/>
-    <ellipse class="eye" cx="39" cy="37" rx="4" ry="5" fill="#4d4740"/>
-    <ellipse class="eye" cx="57" cy="37" rx="4" ry="5" fill="#4d4740"/>
-    <circle cx="40.5" cy="35" r="1.5" fill="#fff"/>
-    <circle cx="58.5" cy="35" r="1.5" fill="#fff"/>
-    <path d="M46 44 L50 44 L48 47 Z" fill="#d6a8b0"/>
-    <path d="M48 47 Q45 51 42 48" fill="none" stroke="#4d4740" stroke-width="1.5" stroke-linecap="round"/>
-    <path d="M48 47 Q51 51 54 48" fill="none" stroke="#4d4740" stroke-width="1.5" stroke-linecap="round"/>
-    <ellipse cx="36" cy="86" rx="10" ry="6" fill="#e6cca8"/>
-    <ellipse cx="60" cy="86" rx="10" ry="6" fill="#e6cca8"/>
-  </svg>
-</div>
-
-<script>
-const SIZE = 8;
-const COLORS = ["#c9a87c", "#a8c3a0", "#9fb8c9", "#d6a8b0", "#e3c98f", "#b8a9c9"];
-const MAX_FPS = 144;
-const FRAME_TIME = 1000 / MAX_FPS;
-const RECORD_KEY = "block_crush_crazy_record_v2";
-const FEED_COST = 67;
-const FEED_SCORE = 500;
-
-const WORDS = {
-  1: ["Nice", "Good", "Okay", "Cool"],
-  2: ["Great", "Wow", "Sweet", "Bravo"],
-  3: ["Amazing", "Insane", "Epic", "Legend"],
-  4: ["CRAZY!", "UNREAL!", "GODLIKE", "MEGA"],
-};
-
-const SHAPES = [
-  [[1]], [[1,1]], [[1,1,1]], [[1,1,1,1]],
-  [[1],[1]], [[1],[1],[1]], [[1],[1],[1],[1]],
-  [[1,1],[1,1]], [[1,1,1],[1,1,1],[1,1,1]],
-  [[1,0],[1,1]], [[0,1],[1,1]], [[1,1],[1,0]], [[1,1],[0,1]],
-  [[1],[1],[1,1]], [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]],
-  [[1,0],[1,0],[1,1]],
-  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]],
-  [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
-  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]],
-  [[1,0],[1,1],[0,1]], [[0,1],[1,1],[1,0]],
-];
-
-let board = [];
-let score = 0;
-let record = 0;
-let tray = [];
-let dragging = null;
-let ghost = null;
-let gameOver = false;
-
-let boostLevel = 0;
-let boostProgress = 0;
-let turnsWithoutLines = 0;
-let luckyStreak = 0;
-
-let recordFlashTimer = null;
-
-let activeTool = null;
-let bombReadyAt = 0;
-let rowReadyAt = 0;
-let jokerReadyAt = 0;
-
-const boardEl = document.getElementById("board");
-const boardWrap = document.getElementById("boardWrap");
-const trayEl = document.getElementById("tray");
-const scoreEl = document.getElementById("score");
-const recordEl = document.getElementById("record");
-const recordBox = document.getElementById("recordBox");
-const overlay = document.getElementById("overlay");
-const finalText = document.getElementById("finalText");
-const flashScreen = document.getElementById("flashScreen");
-const bigText = document.getElementById("bigText");
-const boostWrap = document.getElementById("boostWrap");
-const boostFill = document.getElementById("boostFill");
-const boostMultEl = document.getElementById("boostMult");
-const catEl = document.getElementById("cat");
-const catHint = document.getElementById("catHint");
-const toolBomb = document.getElementById("toolBomb");
-const toolRow = document.getElementById("toolRow");
-const toolJoker = document.getElementById("toolJoker");
-const cdBomb = document.getElementById("cdBomb");
-const cdRow = document.getElementById("cdRow");
-const cdJoker = document.getElementById("cdJoker");
-const themeBtn = document.getElementById("themeBtn");
-
-function loadRecord() {
-  try { record = parseInt(localStorage.getItem(RECORD_KEY) || "0", 10); } catch { record = 0; }
-  recordEl.textContent = record;
+LIGHT = {
+    "bg": "#faf6f0",
+    "card": "#fffdfa",
+    "card_line": "#e4dacc",
+    "grid_bg": "#f6f0e8",
+    "empty": "#ece4d8",
+    "text": "#4e463c",
+    "muted": "#a49a8c",
+    "sand": "#cdaa78",
+    "sand_soft": "#f7ebd6",
+    "green": "#a6c09e",
+    "blue": "#9ab6c8",
+    "pink": "#d5a4ae",
+    "yellow": "#e4c68a",
+    "purple": "#b6a6c6",
+    "preview_bomb": "#d5a4ae",
+    "preview_row": "#9ab6c8",
+    "outline": "#3c3228",
+    "shadow": "#d8cec2",
+    "block_shadow": "#c9bdb0",
+    "block_high": "#fffdfa",
+}
+DARK = {
+    "bg": "#16171c",
+    "card": "#22242c",
+    "card_line": "#343844",
+    "grid_bg": "#282b34",
+    "empty": "#323640",
+    "text": "#e8e6e0",
+    "muted": "#949088",
+    "sand": "#c6a878",
+    "sand_soft": "#3a3428",
+    "green": "#8cb084",
+    "blue": "#82a0b6",
+    "pink": "#be8c96",
+    "yellow": "#d0b478",
+    "purple": "#9e92b0",
+    "preview_bomb": "#be8c96",
+    "preview_row": "#82a0b6",
+    "outline": "#e6e1d2",
+    "shadow": "#0a0a0c",
+    "block_shadow": "#121318",
+    "block_high": "#3a3d48",
 }
 
-function updateRecordLive() {
-  if (score > record) {
-    record = score;
-    recordEl.textContent = record;
-    try { localStorage.setItem(RECORD_KEY, String(record)); } catch {}
-    recordBox.classList.add("bump");
-    clearTimeout(recordFlashTimer);
-    recordFlashTimer = setTimeout(() => recordBox.classList.remove("bump"), 300);
-  }
+BLOCK_COLORS = ["#d5a4ae", "#cdaa78", "#a6c09e", "#9ab6c8", "#e4c68a", "#b6a6c6"]
+
+SHAPES = [
+    [[1]], [[1, 1]], [[1, 1, 1]], [[1, 1, 1, 1]],
+    [[1], [1]], [[1], [1], [1]], [[1], [1], [1], [1]],
+    [[1, 1], [1, 1]],
+    [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
+    [[1], [1], [1, 1]], [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [0, 0, 1]],
+    [[1, 0], [1, 0], [1, 1]],
+    [[1, 1, 1], [0, 1, 0]], [[0, 1, 0], [1, 1, 1]],
+    [[1, 0], [1, 1], [1, 0]], [[0, 1], [1, 1], [0, 1]],
+    [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]],
+    [[1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [1, 0]],
+]
+
+WORDS = {
+    1: ["Nice", "Good", "Cool", "Okay"],
+    2: ["Great", "Wow", "Sweet", "Bravo"],
+    3: ["Amazing", "Insane", "Epic", "Legend"],
+    4: ["CRAZY!", "UNREAL!", "GODLIKE", "MEGA"],
 }
 
-function addScore(pts) {
-  score += pts;
-  scoreEl.textContent = score;
-  updateRecordLive();
-}
-
-function initBoard() {
-  board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-  boardEl.innerHTML = "";
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      const cell = document.createElement("div");
-      cell.className = "cell";
-      boardEl.appendChild(cell);
-    }
-  }
-}
-
-function cellEl(r, c) { return boardEl.children[r * SIZE + c]; }
-function randomShape() { return SHAPES[Math.floor(Math.random() * SHAPES.length)]; }
-function randomColor() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
-
-// --- подбор фигуры, которая почти/точно закрывает линию ---
-function shapeFitsCell(shape, r, c, startRow, startCol) {
-  const rr = r - startRow, cc = c - startCol;
-  if (rr < 0 || cc < 0 || rr >= shape.length || cc >= shape[0].length) return false;
-  return shape[rr][cc] === 1;
-}
-
-function findLineHelpingShape() {
-  const candidates = [];
-
-  // горизонтальные линии с 1–3 пустыми клетками
-  for (let r = 0; r < SIZE; r++) {
-    let empty = 0, emptyCols = [];
-    for (let c = 0; c < SIZE; c++) {
-      if (!board[r][c]) { empty++; emptyCols.push(c); }
-    }
-    if (empty === 1 || empty === 2) {
-      candidates.push({ type: "row", r, emptyCols });
-    }
-  }
-  // вертикальные
-  for (let c = 0; c < SIZE; c++) {
-    let empty = 0, emptyRows = [];
-    for (let r = 0; r < SIZE; r++) {
-      if (!board[r][c]) { empty++; emptyRows.push(r); }
-    }
-    if (empty === 1 || empty === 2) {
-      candidates.push({ type: "col", c, emptyRows });
-    }
-  }
-
-  if (!candidates.length) return null;
-
-  const pick = candidates[Math.floor(Math.random() * candidates.length)];
-
-  // ищем фигуру, которая поместится ровно в пустые клетки
-  for (let i = 0; i < SHAPES.length; i++) {
-    const shape = SHAPES[i];
-    for (let startRow = 0; startRow <= SIZE - shape.length; startRow++) {
-      for (let startCol = 0; startCol <= SIZE - shape[0].length; startCol++) {
-        let ok = true;
-        for (let rr = 0; rr < shape.length && ok; rr++) {
-          for (let cc = 0; cc < shape[0].length && ok; cc++) {
-            if (!shape[rr][cc]) continue;
-            const br = startRow + rr, bc = startCol + cc;
-            if (board[br][bc]) { ok = false; break; }
-          }
-        }
-        if (!ok) continue;
-
-        // проверяем, что фигура заполняет пустые клетки выбранной линии
-        if (pick.type === "row") {
-          let covered = 0;
-          for (const col of pick.emptyCols) {
-            if (shapeFitsCell(shape, pick.r, col, startRow, startCol)) covered++;
-          }
-          if (covered === pick.emptyCols.length) return shape;
-        } else {
-          let covered = 0;
-          for (const row of pick.emptyRows) {
-            if (shapeFitsCell(shape, row, pick.c, startRow, startCol)) covered++;
-          }
-          if (covered === pick.emptyRows.length) return shape;
-        }
-      }
-    }
-  }
-  return null;
-}
-
-function shapeHitsAnyLine(shape) {
-  // проверяем, может ли фигура вообще помочь линии
-  for (let r = 0; r < SIZE; r++) {
-    let empty = 0;
-    for (let c = 0; c < SIZE; c++) if (!board[r][c]) empty++;
-    if (empty <= 2) return true;
-  }
-  for (let c = 0; c < SIZE; c++) {
-    let empty = 0;
-    for (let r = 0; r < SIZE; r++) if (!board[r][c]) empty++;
-    if (empty <= 2) return true;
-  }
-  return false;
-}
-
-function pickLuckyShape() {
-  // вероятность удачи падает с серией подряд, чтобы не было слишком легко
-  const baseChance = 0.22;
-  const chance = Math.max(0.08, baseChance - luckyStreak * 0.06);
-  if (Math.random() < chance) {
-    const fit = findLineHelpingShape();
-    if (fit) { luckyStreak++; return fit; }
-  }
-  luckyStreak = 0;
-  return randomShape();
-}
-
-function newTray() {
-  tray = [];
-  luckyStreak = 0;
-  for (let i = 0; i < 3; i++) {
-    tray.push({ shape: pickLuckyShape(), color: randomColor(), used: false });
-  }
-  renderTray();
-}
-
-function renderTray() {
-  trayEl.innerHTML = "";
-  tray.forEach((piece, idx) => {
-    const slot = document.createElement("div");
-    slot.className = "piece-slot";
-    if (piece.used) {
-      slot.style.visibility = "hidden";
-    } else {
-      const grid = document.createElement("div");
-      grid.className = "piece";
-      const rows = piece.shape.length, cols = piece.shape[0].length;
-      grid.style.gridTemplateColumns = `repeat(${cols}, 17px)`;
-      grid.style.gridTemplateRows = `repeat(${rows}, 17px)`;
-      piece.shape.forEach(row => row.forEach(v => {
-        const p = document.createElement("div");
-        p.className = "pcell " + (v ? "on" : "off");
-        if (v) p.style.setProperty("--c", piece.color);
-        grid.appendChild(p);
-      }));
-      slot.appendChild(grid);
-      slot.addEventListener("pointerdown", e => startDrag(e, idx));
-    }
-    trayEl.appendChild(slot);
-  });
-}
-
-function renderBoard() {
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      const el = cellEl(r, c);
-      const v = board[r][c];
-      el.className = "cell" + (v ? " filled" : "");
-      if (v) el.style.setProperty("--c", v);
-      else el.style.removeProperty("--c");
-    }
-  }
-}
-
-function updateBoostUI() {
-  const mult = 1 + boostLevel;
-  const progressPct = (boostProgress / 5) * 100;
-  boostFill.style.width = progressPct + "%";
-  boostMultEl.textContent = "x" + mult;
-  if (boostLevel >= 4) boostWrap.classList.add("max");
-  else boostWrap.classList.remove("max");
-}
-
-function registerLinesBroken(lines) {
-  turnsWithoutLines = 0;
-  boostProgress += lines;
-  while (boostProgress >= 5) {
-    boostProgress -= 5;
-    if (boostLevel < 4) boostLevel++;
-  }
-  updateBoostUI();
-}
-
-function registerTurnWithoutLine() {
-  if (boostLevel === 0 && boostProgress === 0) return;
-  turnsWithoutLines++;
-  if (turnsWithoutLines >= 5) {
-    boostLevel = 0;
-    boostProgress = 0;
-    turnsWithoutLines = 0;
-    updateBoostUI();
-  }
-}
-
-function showPopWord(lines, x, y) {
-  const arr = WORDS[Math.min(4, lines)] || WORDS[1];
-  const word = arr[Math.floor(Math.random() * arr.length)];
-  const el = document.createElement("div");
-  el.className = "pop-word";
-  el.textContent = word;
-  el.style.left = x + "px";
-  el.style.top = y + "px";
-  el.style.color = lines >= 3 ? "var(--pastel-pink)" : lines === 2 ? "var(--sand)" : "var(--pastel-green)";
-  el.style.fontSize = (20 + lines * 6) + "px";
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 850);
-}
-
-function updateToolsUI() {
-  const now = performance.now();
-  const bombLeft = Math.max(0, Math.ceil((bombReadyAt - now) / 1000));
-  const rowLeft = Math.max(0, Math.ceil((rowReadyAt - now) / 1000));
-  const jokerLeft = Math.max(0, Math.ceil((jokerReadyAt - now) / 1000));
-
-  cdBomb.style.display = bombLeft > 0 ? "flex" : "none";
-  cdBomb.textContent = bombLeft > 0 ? bombLeft : "";
-  cdRow.style.display = rowLeft > 0 ? "flex" : "none";
-  cdRow.textContent = rowLeft > 0 ? rowLeft : "";
-  cdJoker.style.display = jokerLeft > 0 ? "flex" : "none";
-  cdJoker.textContent = jokerLeft > 0 ? jokerLeft : "";
-
-  toolBomb.classList.toggle("ready", bombLeft === 0);
-  toolRow.classList.toggle("ready", rowLeft === 0);
-  toolJoker.classList.toggle("ready", jokerLeft === 0);
-
-  toolBomb.classList.toggle("active", activeTool === "bomb");
-  toolRow.classList.toggle("active", activeTool === "row");
-  toolJoker.classList.toggle("active", activeTool === "joker");
-}
-
-function useBomb() {
-  if (performance.now() < bombReadyAt) return;
-  activeTool = activeTool === "bomb" ? null : "bomb";
-  clearPreviewCells();
-  updateToolsUI();
-}
-function useRow() {
-  if (performance.now() < rowReadyAt) return;
-  activeTool = activeTool === "row" ? null : "row";
-  clearPreviewCells();
-  updateToolsUI();
-}
-function useJoker() {
-  if (performance.now() < jokerReadyAt) return;
-  jokerReadyAt = performance.now() + 20000;
-  tray = [];
-  luckyStreak = 0;
-  for (let i = 0; i < 3; i++) tray.push({ shape: pickLuckyShape(), color: randomColor(), used: false });
-  renderTray();
-  updateToolsUI();
-}
-
-function clearPreviewCells() {
-  document.querySelectorAll(".cell.preview-bomb, .cell.preview-row").forEach(el => {
-    el.classList.remove("preview-bomb", "preview-row");
-  });
-}
-function previewBombAt(r, c) {
-  clearPreviewCells();
-  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-    const br = r + dr, bc = c + dc;
-    if (br < 0 || br >= SIZE || bc < 0 || bc >= SIZE) continue;
-    cellEl(br, bc).classList.add("preview-bomb");
-  }
-}
-function previewRowAt(r) {
-  clearPreviewCells();
-  for (let c = 0; c < SIZE; c++) cellEl(r, c).classList.add("preview-row");
-}
-
-function applyBombAt(r, c) {
-  if (gameOver) return;
-  let hit = false;
-  const cells = [];
-  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-    const br = r + dr, bc = c + dc;
-    if (br < 0 || br >= SIZE || bc < 0 || bc >= SIZE) continue;
-    cells.push([br, bc]);
-    if (board[br][bc]) hit = true;
-  }
-  if (!hit) return;
-
-  const centerEl = cellEl(Math.max(0, Math.min(SIZE - 1, r)), Math.max(0, Math.min(SIZE - 1, c)));
-  const rect = centerEl.getBoundingClientRect();
-  spawnExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
-
-  cells.forEach(([br, bc]) => {
-    if (!board[br][bc]) return;
-    const el = cellEl(br, bc);
-    el.classList.add("clearing");
-    const er = el.getBoundingClientRect();
-    spawnParticle(er.left + er.width / 2, er.top + er.height / 2, board[br][bc], 4);
-  });
-
-  bombReadyAt = performance.now() + 15000;
-  activeTool = null;
-  clearPreviewCells();
-
-  setTimeout(() => {
-    cells.forEach(([br, bc]) => { board[br][bc] = null; });
-    renderBoard();
-    checkLines();
-    if (!hasAnyMove()) endGame();
-  }, 260);
-  updateToolsUI();
-}
-
-function applyRowAt(r) {
-  if (gameOver) return;
-  let hit = false;
-  for (let c = 0; c < SIZE; c++) if (board[r][c]) hit = true;
-  if (!hit) return;
-
-  const leftEl = cellEl(r, 0);
-  const rightEl = cellEl(r, SIZE - 1);
-  const lr = leftEl.getBoundingClientRect();
-  const rr = rightEl.getBoundingClientRect();
-  spawnCar(lr.left - 30, rr.right + 30, lr.top + lr.height / 2);
-
-  for (let c = 0; c < SIZE; c++) {
-    if (!board[r][c]) continue;
-    const el = cellEl(r, c);
-    el.classList.add("clearing");
-    const rect = el.getBoundingClientRect();
-    spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2, board[r][c], 3);
-  }
-
-  rowReadyAt = performance.now() + 30000;
-  activeTool = null;
-  clearPreviewCells();
-
-  setTimeout(() => {
-    for (let c = 0; c < SIZE; c++) board[r][c] = null;
-    renderBoard();
-    checkLines();
-    if (!hasAnyMove()) endGame();
-  }, 300);
-  updateToolsUI();
-}
-
-function spawnExplosion(x, y) {
-  const ring = document.createElement("div");
-  ring.className = "explosion-ring";
-  ring.style.left = x + "px"; ring.style.top = y + "px";
-  ring.style.width = "120px"; ring.style.height = "120px";
-  document.body.appendChild(ring);
-  setTimeout(() => ring.remove(), 520);
-
-  const core = document.createElement("div");
-  core.className = "explosion-core";
-  core.style.left = x + "px"; core.style.top = y + "px";
-  document.body.appendChild(core);
-  setTimeout(() => core.remove(), 360);
-
-  for (let i = 0; i < 18; i++) spawnParticle(x, y, i % 2 ? "#d6a8b0" : "#e3c98f", 1);
-}
-
-function spawnCar(fromX, toX, y) {
-  const car = document.createElement("div");
-  car.className = "car-sprite";
-  car.textContent = "🚗";
-  car.style.top = y + "px";
-  car.style.setProperty("--from", fromX + "px");
-  car.style.setProperty("--to", toX + "px");
-  document.body.appendChild(car);
-  setTimeout(() => car.remove(), 600);
-}
-
-function startDrag(e, idx) {
-  if (gameOver || activeTool) return;
-  const piece = tray[idx];
-  if (!piece || piece.used) return;
-
-  e.preventDefault();
-  trayEl.children[idx].classList.add("dragging");
-
-  const rows = piece.shape.length, cols = piece.shape[0].length;
-  const cellSize = Math.min(boardEl.clientWidth / SIZE, 48);
-  const gap = 4;
-
-  const slot = trayEl.children[idx];
-  const gridEl = slot.querySelector(".piece");
-  const gridRect = gridEl.getBoundingClientRect();
-  const localX = e.clientX - gridRect.left;
-  const localY = e.clientY - gridRect.top;
-  const grabCol = Math.max(0, Math.min(cols - 1, Math.floor(localX / 20)));
-  const grabRow = Math.max(0, Math.min(rows - 1, Math.floor(localY / 20)));
-
-  dragging = { piece, idx, grabRow, grabCol, cellSize, gap, rows, cols };
-
-  ghost = document.createElement("div");
-  ghost.className = "ghost";
-  ghost.style.gridTemplateColumns = `repeat(${cols}, ${cellSize - gap}px)`;
-  ghost.style.gridTemplateRows = `repeat(${rows}, ${cellSize - gap}px)`;
-  ghost.style.gap = gap + "px";
-  piece.shape.forEach(row => row.forEach(v => {
-    const d = document.createElement("div");
-    d.className = "gcell " + (v ? "on" : "off");
-    if (v) d.style.setProperty("--c", piece.color);
-    ghost.appendChild(d);
-  }));
-  document.body.appendChild(ghost);
-
-  moveGhost(e.clientX, e.clientY);
-
-  window.addEventListener("pointermove", onGlobalMove, { passive: false });
-  window.addEventListener("pointerup", onGlobalUp);
-  window.addEventListener("pointercancel", onGlobalUp);
-}
-
-function moveGhost(x, y) {
-  if (!ghost || !dragging) return;
-  const { grabRow, grabCol, cellSize } = dragging;
-  ghost.style.left = (x - grabCol * cellSize - cellSize / 2) + "px";
-  ghost.style.top = (y - grabRow * cellSize - cellSize / 2) + "px";
-}
-
-function onGlobalMove(e) {
-  if (!dragging) return;
-  e.preventDefault();
-  moveGhost(e.clientX, e.clientY);
-}
-
-function getBoardCoords(clientX, clientY) {
-  const rect = boardEl.getBoundingClientRect();
-  const cellW = rect.width / SIZE, cellH = rect.height / SIZE;
-  return {
-    row: Math.floor((clientY - rect.top) / cellH),
-    col: Math.floor((clientX - rect.left) / cellW),
-    rect
-  };
-}
-
-function getPlacement(clientX, clientY) {
-  const { row, col, rect } = getBoardCoords(clientX, clientY);
-  const { grabRow, grabCol } = dragging;
-  return { startRow: row - grabRow, startCol: col - grabCol, rect, row, col };
-}
-
-function canPlace(shape, startRow, startCol) {
-  const rows = shape.length, cols = shape[0].length;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    if (!shape[r][c]) continue;
-    const br = startRow + r, bc = startCol + c;
-    if (br < 0 || br >= SIZE || bc < 0 || bc >= SIZE) return false;
-    if (board[br][bc]) return false;
-  }
-  return true;
-}
-
-function onGlobalUp(e) {
-  if (!dragging) return;
-  const { piece, idx } = dragging;
-  const { startRow, startCol, rect } = getPlacement(e.clientX, e.clientY);
-  const inside = e.clientX >= rect.left && e.clientX <= rect.right &&
-                 e.clientY >= rect.top && e.clientY <= rect.bottom;
-
-  if (inside && canPlace(piece.shape, startRow, startCol)) {
-    placePiece(piece, startRow, startCol);
-    piece.used = true;
-    renderBoard();
-    spawnParticlesForPiece(piece, startRow, startCol);
-    addScore(piece.shape.flat().filter(v => v).length * 2 * (1 + boostLevel));
-    checkLines();
-    if (tray.every(p => p.used)) newTray();
-    renderTray();
-    if (!hasAnyMove()) endGame();
-  }
-
-  if (ghost) { ghost.remove(); ghost = null; }
-  const slot = trayEl.children[idx];
-  if (slot) slot.classList.remove("dragging");
-  window.removeEventListener("pointermove", onGlobalMove);
-  window.removeEventListener("pointerup", onGlobalUp);
-  window.removeEventListener("pointercancel", onGlobalUp);
-  dragging = null;
-}
-
-function placePiece(piece, startRow, startCol) {
-  piece.shape.forEach((row, r) => row.forEach((v, c) => {
-    if (v) board[startRow + r][startCol + c] = piece.color;
-  }));
-}
-
-function spawnParticlesForPiece(piece, startRow, startCol) {
-  piece.shape.forEach((row, r) => row.forEach((v, c) => {
-    if (!v) return;
-    const el = cellEl(startRow + r, startCol + c);
-    const rect = el.getBoundingClientRect();
-    spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2, piece.color, 2);
-  }));
-}
-
-function spawnParticle(x, y, color, count = 6) {
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement("div");
-    p.className = "particle";
-    p.style.background = color;
-    p.style.left = x + "px"; p.style.top = y + "px";
-    const angle = Math.random() * Math.PI * 2;
-    const dist = 24 + Math.random() * 48;
-    p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
-    p.style.setProperty("--dy", Math.sin(angle) * dist + "px");
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 650);
-  }
-}
-
-function checkLines() {
-  const fullRows = [], fullCols = [];
-  for (let r = 0; r < SIZE; r++) if (board[r].every(v => v)) fullRows.push(r);
-  for (let c = 0; c < SIZE; c++) if (board.every(row => row[c])) fullCols.push(c);
-
-  if (!fullRows.length && !fullCols.length) {
-    registerTurnWithoutLine();
-    return;
-  }
-
-  const lines = fullRows.length + fullCols.length;
-  registerLinesBroken(lines);
-
-  const cells = new Set();
-  fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) cells.add(r * SIZE + c); });
-  fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) cells.add(r * SIZE + c); });
-
-  let sumX = 0, sumY = 0, count = 0;
-  cells.forEach(i => {
-    const r = Math.floor(i / SIZE), c = i % SIZE;
-    const el = cellEl(r, c);
-    el.classList.add("clearing");
-    const rect = el.getBoundingClientRect();
-    spawnParticle(rect.left + rect.width / 2, rect.top + rect.height / 2,
-                  board[r][c] || "#c9a87c", 3);
-    sumX += rect.left + rect.width / 2;
-    sumY += rect.top + rect.height / 2;
-    count++;
-  });
-
-  showPopWord(lines, sumX / count, sumY / count);
-
-  boardWrap.classList.add("flash");
-  setTimeout(() => boardWrap.classList.remove("flash"), 240);
-
-  addScore(Math.round(cells.size * 10 * (1 + boostLevel)));
-
-  setTimeout(() => {
-    fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) board[r][c] = null; });
-    fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) board[r][c] = null; });
-    renderBoard();
-
-    if (board.every(row => row.every(v => !v))) {
-      fullClearEffect();
-    } else if (!hasAnyMove()) {
-      endGame();
-    }
-  }, 280);
-}
-
-function fullClearEffect() {
-  flashScreen.classList.add("show");
-  setTimeout(() => flashScreen.classList.remove("show"), 180);
-  boardWrap.classList.add("clear-flash");
-  setTimeout(() => boardWrap.classList.remove("clear-flash"), 500);
-
-  for (let i = 0; i < 50; i++) {
-    const x = Math.random() * window.innerWidth;
-    const y = Math.random() * window.innerHeight * 0.7;
-    spawnParticle(x, y, COLORS[Math.floor(Math.random() * COLORS.length)], 1);
-  }
-
-  bigText.textContent = "ЧИСТОЕ ПОЛЕ! +100";
-  bigText.classList.add("show");
-  setTimeout(() => bigText.classList.remove("show"), 1200);
-
-  registerLinesBroken(5);
-  addScore(100 * (1 + boostLevel));
-}
-
-function hasAnyMove() {
-  for (const piece of tray) {
-    if (piece.used) continue;
-    const rows = piece.shape.length, cols = piece.shape[0].length;
-    for (let r = 0; r <= SIZE - rows; r++)
-      for (let c = 0; c <= SIZE - cols; c++)
-        if (canPlace(piece.shape, r, c)) return true;
-  }
-  return false;
-}
-
-function endGame() {
-  gameOver = true;
-  finalText.textContent = "Твой счёт: " + score + " · Рекорд: " + record;
-  overlay.classList.add("show");
-}
-
-function restart() {
-  gameOver = false;
-  score = 0;
-  boostLevel = 0;
-  boostProgress = 0;
-  turnsWithoutLines = 0;
-  luckyStreak = 0;
-  activeTool = null;
-  bombReadyAt = 0;
-  rowReadyAt = 0;
-  jokerReadyAt = 0;
-  scoreEl.textContent = "0";
-  overlay.classList.remove("show");
-  clearPreviewCells();
-  updateBoostUI();
-  updateToolsUI();
-  initBoard();
-  newTray();
-  renderBoard();
-}
-
-function feedCat() {
-  if (gameOver) return;
-  if (score < FEED_SCORE) {
-    catHint.textContent = `Нужно ${FEED_SCORE} очков`;
-    catHint.classList.add("show");
-    setTimeout(() => catHint.classList.remove("show"), 1400);
-    return;
-  }
-  if (score < FEED_COST) {
-    catHint.textContent = `Нужно ${FEED_COST} очков`;
-    catHint.classList.add("show");
-    setTimeout(() => catHint.classList.remove("show"), 1400);
-    return;
-  }
-  score -= FEED_COST;
-  scoreEl.textContent = score;
-  catEl.classList.add("dancing");
-  catHint.textContent = "Танец! −67 очков";
-  catHint.classList.add("show");
-  setTimeout(() => catHint.classList.remove("show"), 1400);
-  setTimeout(() => catEl.classList.remove("dancing"), 2600);
-  const rect = catEl.getBoundingClientRect();
-  spawnParticle(rect.left + rect.width / 2, rect.top + 10, "#d6a8b0", 5);
-}
-
-catEl.addEventListener("pointerdown", e => { e.preventDefault(); feedCat(); });
-toolBomb.addEventListener("pointerdown", e => { e.preventDefault(); useBomb(); });
-toolRow.addEventListener("pointerdown", e => { e.preventDefault(); useRow(); });
-toolJoker.addEventListener("pointerdown", e => { e.preventDefault(); useJoker(); });
-
-[toolBomb, toolRow, toolJoker].forEach(tool => {
-  tool.addEventListener("pointerenter", () => tool.classList.add("show-tip"));
-  tool.addEventListener("pointerleave", () => tool.classList.remove("show-tip"));
-});
-
-boardEl.addEventListener("pointermove", e => {
-  if (!activeTool || gameOver) return;
-  const { row, col } = getBoardCoords(e.clientX, e.clientY);
-  if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) return;
-  if (activeTool === "bomb") previewBombAt(row, col);
-  else if (activeTool === "row") previewRowAt(row);
-});
-
-boardEl.addEventListener("pointerleave", () => {
-  if (activeTool) clearPreviewCells();
-});
-
-boardEl.addEventListener("pointerdown", e => {
-  if (!activeTool || gameOver) return;
-  const { row, col } = getBoardCoords(e.clientX, e.clientY);
-  if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) return;
-  if (activeTool === "bomb") applyBombAt(row, col);
-  else if (activeTool === "row") applyRowAt(row);
-});
-
-themeBtn.addEventListener("pointerdown", e => {
-  e.preventDefault();
-  document.body.classList.toggle("dark");
-  const dark = document.body.classList.contains("dark");
-  themeBtn.textContent = dark ? "☀️" : "🌙";
-  try { localStorage.setItem("bcc_theme", dark ? "dark" : "light"); } catch {}
-});
-
-try {
-  if (localStorage.getItem("bcc_theme") === "dark") {
-    document.body.classList.add("dark");
-    themeBtn.textContent = "☀️";
-  }
-} catch {}
-
-setInterval(updateToolsUI, 200);
-
-let lastFrame = 0;
-function loop(ts) {
-  if (!lastFrame) lastFrame = ts;
-  if (ts - lastFrame >= FRAME_TIME) lastFrame = ts;
-  requestAnimationFrame(loop);
-}
-
-loadRecord();
-initBoard();
-newTray();
-renderBoard();
-updateBoostUI();
-updateToolsUI();
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
+
+def load_json(path, default):
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return default
+    return default
+
+
+def save_json(path, data):
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+    except Exception:
+        pass
+
+
+class BlockCrush:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Block Crush Crazy")
+        self.root.configure(bg=LIGHT["bg"])
+        self.fullscreen = False
+        self.windowed_size = (460, 860)
+        self.width, self.height = self.windowed_size
+        self.root.geometry(f"{self.width}x{self.height}")
+        self.root.minsize(360, 700)
+
+        self.canvas = tk.Canvas(self.root, bg=LIGHT["bg"], highlightthickness=0)
+        self.canvas.pack(fill="both", expand=True)
+
+        self.theme_dark = bool(load_json(THEME_FILE, {}).get("dark", False))
+        self.record = int(load_json(RECORD_FILE, {}).get("record", 0))
+
+        self.board = [[None] * SIZE for _ in range(SIZE)]
+        self.score = 0
+        self.tray = []
+        self.dragging = None
+        self.drag_pos = None
+        self.smooth_pos = None
+        self.snap_to = None
+        self.snap_t = 0.0
+        self.snap_duration = 0.14
+
+        self.boost_level = 0
+        self.boost_progress = 0
+        self.turns_without_lines = 0
+
+        self.active_tool = None
+        self.bomb_ready_at = 0.0
+        self.row_ready_at = 0.0
+        self.joker_ready_at = 0.0
+
+        self.game_over = False
+        self.particles = []
+        self.pop_words = []
+        self.rings = []
+        self.cars = []
+        self.clearing = []
+
+        self.cat_dancing_until = 0.0
+        self.cat_hint_text = ""
+        self.cat_hint_until = 0.0
+        self.score_bump_until = 0.0
+        self.record_bump_until = 0.0
+
+        self.mouse_x = 0
+        self.mouse_y = 0
+        self._layout()
+        self._new_tray()
+        self._check_tray_playable()
+
+        self.canvas.bind("<Button-1>", self.on_press)
+        self.canvas.bind("<B1-Motion>", self.on_motion)
+        self.canvas.bind("<ButtonRelease-1>", self.on_release)
+        self.canvas.bind("<Motion>", self.on_hover)
+        self.root.bind("<F11>", self.toggle_fullscreen)
+        self.root.bind("<Escape>", lambda e: self.set_fullscreen(False))
+        self.root.bind("<r>", lambda e: self._reset())
+        self.root.bind("<R>", lambda e: self._reset())
+        self.root.bind("<Configure>", self.on_resize)
+
+        self.last_time = time.time()
+        self._relayout_after_id = None
+        self.loop()
+
+    # ---------- палитра ----------
+    def pal(self):
+        return DARK if self.theme_dark else LIGHT
+
+    # ---------- раскладка ----------
+    def _layout(self):
+        self.canvas.update_idletasks()
+        w = self.canvas.winfo_width()
+        h = self.canvas.winfo_height()
+        if w < 50 or h < 50:
+            w, h = self.width, self.height
+        self.width, self.height = w, h
+        self.scale = min(w / 460, h / 860)
+
+        self.board_w = 404 * self.scale
+        self.board_x = (w - self.board_w) / 2
+        self.board_y = 250 * self.scale
+        self.cell = (self.board_w - 16 * self.scale) / SIZE
+
+        self.tray_y = self.board_y + self.board_w + 14 * self.scale
+        self.tray_h = 86 * self.scale
+
+        self.score_box = (w / 2 - 146 * self.scale, 104 * self.scale, 134 * self.scale, 62 * self.scale)
+        self.record_box = (w / 2 + 12 * self.scale, 104 * self.scale, 134 * self.scale, 62 * self.scale)
+        self.boost_bar = (76 * self.scale, 178 * self.scale, w - 152 * self.scale, 12 * self.scale)
+
+        self.tool_w = 128 * self.scale
+        self.tool_h = 44 * self.scale
+        self.tool_gap = 10 * self.scale
+        self.tool_y = 204 * self.scale
+        self.tool_x0 = (w - (self.tool_w * 3 + self.tool_gap * 2)) / 2
+
+        self.theme_btn = (w - 44 * self.scale, 12 * self.scale, 30 * self.scale, 30 * self.scale)
+        self.cat_rect = (w - 92 * self.scale, h - 96 * self.scale, 76 * self.scale, 76 * self.scale)
+
+    def _relayout_safe(self):
+        try:
+            self._layout()
+            self.draw()
+        except Exception:
+            pass
+
+    def on_resize(self, event):
+        if event.widget == self.canvas:
+            if self._relayout_after_id is not None:
+                try:
+                    self.root.after_cancel(self._relayout_after_id)
+                except Exception:
+                    pass
+            self._relayout_after_id = self.root.after(80, self._relayout_safe)
+
+    def cell_rect(self, r, c):
+        x = self.board_x + 8 * self.scale + c * self.cell
+        y = self.board_y + 8 * self.scale + r * self.cell
+        return x, y, self.cell - GAP, self.cell - GAP
+
+    # ---------- логика ----------
+    def _can_place(self, shape, sr, sc):
+        sh, sw = len(shape), len(shape[0])
+        if sr < 0 or sc < 0 or sr + sh > SIZE or sc + sw > SIZE:
+            return False
+        for r in range(sh):
+            for c in range(sw):
+                if shape[r][c] and self.board[sr + r][sc + c] is not None:
+                    return False
+        return True
+
+    def _any_place(self, shape):
+        for r in range(SIZE - len(shape) + 1):
+            for c in range(SIZE - len(shape[0]) + 1):
+                if self._can_place(shape, r, c):
+                    return True
+        return False
+
+    def _has_move(self):
+        for p in self.tray:
+            if p.get("used"):
+                continue
+            if self._any_place(p["shape"]):
+                return True
+        return False
+
+    def _find_helping_shape(self):
+        cands = []
+        for r in range(SIZE):
+            empty = [c for c in range(SIZE) if self.board[r][c] is None]
+            if len(empty) in (1, 2):
+                cands.append(("row", r, empty))
+        for c in range(SIZE):
+            empty = [r for r in range(SIZE) if self.board[r][c] is None]
+            if len(empty) in (1, 2):
+                cands.append(("col", c, empty))
+        if not cands:
+            return None
+        kind, idx, empties = random.choice(cands)
+
+        def fits(shape, r, c, sr, sc):
+            rr, cc = r - sr, c - sc
+            if rr < 0 or cc < 0 or rr >= len(shape) or cc >= len(shape[0]):
+                return False
+            return shape[rr][cc] == 1
+
+        for shape in SHAPES:
+            sh, sw = len(shape), len(shape[0])
+            for sr in range(SIZE - sh + 1):
+                for sc in range(SIZE - sw + 1):
+                    ok = True
+                    for rr in range(sh):
+                        for cc in range(sw):
+                            if shape[rr][cc] and self.board[sr + rr][sc + cc] is not None:
+                                ok = False
+                                break
+                        if not ok:
+                            break
+                    if not ok:
+                        continue
+                    covered = 0
+                    for e in empties:
+                        if kind == "row":
+                            if fits(shape, idx, e, sr, sc):
+                                covered += 1
+                        else:
+                            if fits(shape, e, idx, sr, sc):
+                                covered += 1
+                    if covered == len(empties):
+                        return shape
+        return None
+
+    def _pick_shape(self):
+        if random.random() < 0.45:
+            fit = self._find_helping_shape()
+            if fit and self._any_place(fit):
+                return fit
+        valid = [s for s in SHAPES if self._any_place(s)]
+        if valid and random.random() < 0.85:
+            return random.choice(valid)
+        return random.choice(SHAPES)
+
+    def _new_tray(self):
+        self.tray = [{"shape": self._pick_shape(), "color": random.choice(BLOCK_COLORS), "used": False}
+                     for _ in range(3)]
+
+    def _check_tray_playable(self):
+        for p in self.tray:
+            if not p.get("used") and not self._any_place(p["shape"]):
+                valid = [s for s in SHAPES if self._any_place(s)]
+                if valid:
+                    p["shape"] = random.choice(valid)
+
+    def _reset(self):
+        self.board = [[None] * SIZE for _ in range(SIZE)]
+        self.score = 0
+        self.boost_level = 0
+        self.boost_progress = 0
+        self.turns_without_lines = 0
+        self.game_over = False
+        self.active_tool = None
+        self.bomb_ready_at = 0.0
+        self.row_ready_at = 0.0
+        self.joker_ready_at = 0.0
+        self.dragging = None
+        self.drag_pos = None
+        self.smooth_pos = None
+        self.snap_to = None
+        self._new_tray()
+        self._check_tray_playable()
+
+    def _update_record(self):
+        if self.score > self.record:
+            self.record = self.score
+            self.record_bump_until = time.time() + 0.3
+            save_json(RECORD_FILE, {"record": self.record})
+
+    def _register_lines(self, lines):
+        self.turns_without_lines = 0
+        self.boost_progress += lines
+        while self.boost_progress >= 5:
+            self.boost_progress -= 5
+            if self.boost_level < 4:
+                self.boost_level += 1
+
+    def _register_turn(self):
+        if self.boost_level == 0 and self.boost_progress == 0:
+            return
+        self.turns_without_lines += 1
+        if self.turns_without_lines >= 5:
+            self.boost_level = 0
+            self.boost_progress = 0
+            self.turns_without_lines = 0
+
+    def _spawn_particles(self, x, y, color, count=6, spread=40, life=0.6):
+        for _ in range(count):
+            ang = random.random() * math.tau
+            dist = spread * (0.4 + random.random())
+            self.particles.append({
+                "x": x, "y": y,
+                "vx": math.cos(ang) * dist * 2,
+                "vy": math.sin(ang) * dist * 2,
+                "life": life, "max_life": life,
+                "color": color, "size": 6 * self.scale,
+            })
+
+    def _spawn_word(self, lines, x, y):
+        arr = WORDS.get(min(4, lines), WORDS[1])
+        p = self.pal()
+        self.pop_words.append({
+            "text": random.choice(arr), "x": x, "y": y,
+            "life": 0.9, "max_life": 0.9,
+            "color": p["pink"] if lines >= 3 else p["sand"] if lines == 2 else p["green"],
+            "size": (20 + lines * 5) * self.scale,
+        })
+
+    def _check_lines(self):
+        full_rows = [r for r in range(SIZE) if all(self.board[r][c] is not None for c in range(SIZE))]
+        full_cols = [c for c in range(SIZE) if all(self.board[r][c] is not None for r in range(SIZE))]
+        if not full_rows and not full_cols:
+            self._register_turn()
+            return
+
+        lines = len(full_rows) + len(full_cols)
+        self._register_lines(lines)
+
+        cells = set()
+        for r in full_rows:
+            for c in range(SIZE):
+                cells.add((r, c))
+        for c in full_cols:
+            for r in range(SIZE):
+                cells.add((r, c))
+
+        sx = sy = cnt = 0
+        for (r, c) in cells:
+            x, y, w, h = self.cell_rect(r, c)
+            cx, cy = x + w / 2, y + h / 2
+            color = self.board[r][c] or self.pal()["sand"]
+            self._spawn_particles(cx, cy, color, 3, 36, 0.55)
+            self.clearing.append({"r": r, "c": c, "life": 0.28, "max_life": 0.28, "color": color})
+            sx += cx
+            sy += cy
+            cnt += 1
+        self._spawn_word(lines, sx / cnt, sy / cnt)
+
+        self.score += int(len(cells) * 10 * (1 + self.boost_level))
+        self.score_bump_until = time.time() + 0.2
+        self._update_record()
+
+        for (r, c) in cells:
+            self.board[r][c] = None
+
+        if all(self.board[r][c] is None for r in range(SIZE) for c in range(SIZE)):
+            self._full_clear()
+
+        # ВАЖНО: сначала новая тройка, потом проверка
+        if all(p.get("used") for p in self.tray):
+            self._new_tray()
+        self._check_tray_playable()
+
+        if not self._has_move():
+            self.game_over = True
+
+    def _full_clear(self):
+        for _ in range(60):
+            self._spawn_particles(random.randint(0, self.width), random.randint(0, self.height // 2),
+                                  random.choice(BLOCK_COLORS), 1, 80, 0.8)
+        self.pop_words.append({
+            "text": "ЧИСТОЕ ПОЛЕ! +100", "x": self.width / 2, "y": self.height / 2 - 40 * self.scale,
+            "life": 1.3, "max_life": 1.3, "color": self.pal()["green"], "size": 30 * self.scale,
+        })
+        self._register_lines(5)
+        self.score += int(100 * (1 + self.boost_level))
+        self._update_record()
+
+    def _apply_bomb(self, r, c):
+        if time.time() < self.bomb_ready_at:
+            return
+        cells, hit = [], False
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                br, bc = r + dr, c + dc
+                if 0 <= br < SIZE and 0 <= bc < SIZE:
+                    cells.append((br, bc))
+                    if self.board[br][bc]:
+                        hit = True
+        if not hit:
+            return
+        x, y, w, h = self.cell_rect(r, c)
+        self.rings.append({"x": x + w / 2, "y": y + h / 2, "life": 0.55, "max_life": 0.55})
+        for (br, bc) in cells:
+            if self.board[br][bc]:
+                rx, ry, rw, rh = self.cell_rect(br, bc)
+                self._spawn_particles(rx + rw / 2, ry + rh / 2, self.board[br][bc], 4, 42, 0.6)
+                self.clearing.append({"r": br, "c": bc, "life": 0.26, "max_life": 0.26, "color": self.board[br][bc]})
+        self.bomb_ready_at = time.time() + 15
+        self.active_tool = None
+        for (br, bc) in cells:
+            self.board[br][bc] = None
+        self._check_lines()
+
+    def _apply_row(self, r):
+        if time.time() < self.row_ready_at:
+            return
+        if not any(self.board[r][c] for c in range(SIZE)):
+            return
+        x, y, w, h = self.cell_rect(r, 0)
+        self.cars.append({"from": x - 30, "to": self.board_x + self.board_w + 30, "y": y + h / 2,
+                          "life": 0.6, "max_life": 0.6})
+        for c in range(SIZE):
+            if self.board[r][c]:
+                rx, ry, rw, rh = self.cell_rect(r, c)
+                self._spawn_particles(rx + rw / 2, ry + rh / 2, self.board[r][c], 3, 38, 0.55)
+                self.clearing.append({"r": r, "c": c, "life": 0.26, "max_life": 0.26, "color": self.board[r][c]})
+        self.row_ready_at = time.time() + 30
+        self.active_tool = None
+        for c in range(SIZE):
+            self.board[r][c] = None
+        self._check_lines()
+
+    def _use_joker(self):
+        if time.time() < self.joker_ready_at:
+            return
+        self.joker_ready_at = time.time() + 20
+        for p in self.tray:
+            if not p.get("used"):
+                p["shape"] = self._pick_shape()
+                p["color"] = random.choice(BLOCK_COLORS)
+
+    def _feed_cat(self):
+        if self.game_over:
+            return
+        if self.score < 500:
+            self.cat_hint_text = "Нужно 500 очков"
+            self.cat_hint_until = time.time() + 1.4
+            return
+        if self.score < 67:
+            self.cat_hint_text = "Нужно 67 очков"
+            self.cat_hint_until = time.time() + 1.4
+            return
+        self.score -= 67
+        self.cat_dancing_until = time.time() + 2.8
+        self.cat_hint_text = "Танец! −67"
+        self.cat_hint_until = time.time() + 1.4
+        self._spawn_particles(self.cat_rect[0] + 38 * self.scale, self.cat_rect[1], "#d5a4ae", 6, 36, 0.8)
+
+    # ---------- отрисовка ----------
+    def rounded_rect(self, x1, y1, x2, y2, r, fill, outline=None, width=1):
+        r = max(2, min(r, (x2 - x1) / 2, (y2 - y1) / 2))
+        pts = [
+            x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r,
+            x2, y2 - r, x2, y2, x2 - r, y2, x1 + r, y2,
+            x1, y2, x1, y2 - r, x1, y1 + r, x1, y1
+        ]
+        return self.canvas.create_polygon(
+            pts, smooth=True, splinesteps=12, fill=fill,
+            outline=outline or "", width=width
+        )
+
+    def draw_shadow(self, x1, y1, x2, y2, r, depth=4):
+        p = self.pal()
+        for i in range(depth, 0, -1):
+            off = i * 1.2
+            self.rounded_rect(x1 - off * 0.3, y1 + off, x2 + off * 0.3, y2 + off + 1,
+                              r + off, p["shadow"], "")
+
+    def draw_block(self, x, y, w, h, color, scale=1.0):
+        if scale != 1.0:
+            cx, cy = x + w / 2, y + h / 2
+            w *= scale
+            h *= scale
+            x, y = cx - w / 2, cy - h / 2
+        r = min(w, h) * 0.24
+        p = self.pal()
+        self.rounded_rect(x + 1.5, y + 2.2, x + w + 1.5, y + h + 2.2, r, p["block_shadow"], "")
+        self.rounded_rect(x, y, x + w, y + h, r, color, p["outline"], 1)
+        self.rounded_rect(x + w * 0.16, y + h * 0.12, x + w * 0.84, y + h * 0.40,
+                          r * 0.65, p["block_high"], "")
+
+    def draw(self):
+        canvas = self.canvas
+        canvas.delete("all")
+        p = self.pal()
+        canvas.configure(bg=p["bg"])
+
+        canvas.create_text(self.width / 2, 56 * self.scale, text="Block Crush Crazy",
+                           fill=p["text"], font=("Segoe UI", int(22 * self.scale), "bold"))
+        canvas.create_text(12 * self.scale, 18 * self.scale, text="Игра сделана Vex",
+                           fill=p["muted"], font=("Segoe UI", max(8, int(9 * self.scale))), anchor="w")
+
+        tx, ty, tw, th = self.theme_btn
+        self.rounded_rect(tx, ty, tx + tw, ty + th, 15 * self.scale, p["card"], p["card_line"], 1)
+        canvas.create_text(tx + tw / 2, ty + th / 2, text="☀" if self.theme_dark else "🌙",
+                           fill=p["text"], font=("Segoe UI Emoji", max(10, int(14 * self.scale))))
+
+        for box, label, val, vcolor in [
+            (self.score_box, "СЧЁТ", str(self.score), p["text"]),
+            (self.record_box, "РЕКОРД", str(self.record), p["sand"]),
+        ]:
+            x, y, w, h = box
+            self.draw_shadow(x, y, x + w, y + h, 18 * self.scale, 4)
+            self.rounded_rect(x, y, x + w, y + h, 18 * self.scale, p["card"], p["card_line"], 1)
+            canvas.create_text(x + w / 2, y + 16 * self.scale, text=label, fill=p["muted"],
+                               font=("Segoe UI", max(8, int(10 * self.scale)), "bold"))
+            canvas.create_text(x + w / 2, y + h * 0.62, text=val, fill=vcolor,
+                               font=("Segoe UI", int((30 if label == "СЧЁТ" else 20) * self.scale), "bold"))
+
+        bx, by, bw, bh = self.boost_bar
+        canvas.create_text(14 * self.scale, by + bh / 2, text="БУСТ", fill=p["muted"],
+                           font=("Segoe UI", max(8, int(9 * self.scale)), "bold"), anchor="w")
+        self.rounded_rect(bx, by, bx + bw, by + bh, 6 * self.scale, p["card"], p["card_line"], 1)
+        prog = bw * (self.boost_progress / 5.0)
+        if prog > 4:
+            self.rounded_rect(bx + 2, by + 2, bx + prog - 2, by + bh - 2, 4 * self.scale, p["yellow"], "")
+        canvas.create_text(bx + bw + 8 * self.scale, by + bh / 2, text=f"x{1 + self.boost_level}",
+                           fill=p["sand"], font=("Segoe UI", max(8, int(11 * self.scale)), "bold"), anchor="w")
+
+        now = time.time()
+        tools = [
+            ("bomb", "💣", "БОМБА", self.bomb_ready_at),
+            ("row", "🚗", "МАШИНА", self.row_ready_at),
+            ("joker", "🃏", "ДЖОКЕР", self.joker_ready_at),
+        ]
+        for i, (key, icon, name, ready_at) in enumerate(tools):
+            x = self.tool_x0 + i * (self.tool_w + self.tool_gap)
+            active = self.active_tool == key
+            self.draw_shadow(x, self.tool_y, x + self.tool_w, self.tool_y + self.tool_h, 12 * self.scale, 3)
+            self.rounded_rect(x, self.tool_y, x + self.tool_w, self.tool_y + self.tool_h,
+                              12 * self.scale, p["card"],
+                              p["sand"] if active else p["card_line"], 1)
+            canvas.create_text(x + 18 * self.scale, self.tool_y + self.tool_h / 2, text=icon,
+                               fill=p["text"], font=("Segoe UI Emoji", max(10, int(15 * self.scale))))
+            canvas.create_text(x + 36 * self.scale, self.tool_y + self.tool_h / 2, text=name,
+                               fill=p["text"], font=("Segoe UI", max(7, int(9 * self.scale)), "bold"), anchor="w")
+            left = max(0, math.ceil(ready_at - now))
+            if left > 0:
+                canvas.create_text(x + self.tool_w - 18 * self.scale, self.tool_y + self.tool_h / 2,
+                                   text=str(left), fill=p["muted"],
+                                   font=("Segoe UI", max(8, int(12 * self.scale)), "bold"))
+
+        bx, by, bw = self.board_x, self.board_y, self.board_w
+        self.draw_shadow(bx, by, bx + bw, by + bw, 22 * self.scale, 5)
+        self.rounded_rect(bx, by, bx + bw, by + bw, 22 * self.scale, p["card"], p["card_line"], 1)
+        self.rounded_rect(bx + 8 * self.scale, by + 8 * self.scale,
+                          bx + bw - 8 * self.scale, by + bw - 8 * self.scale,
+                          16 * self.scale, p["grid_bg"], "")
+        for r in range(SIZE):
+            for col in range(SIZE):
+                x, y, w, h = self.cell_rect(r, col)
+                v = self.board[r][col]
+                if v is None:
+                    self.rounded_rect(x, y, x + w, y + h, min(w, h) * 0.22, p["empty"], "")
+                else:
+                    self.draw_block(x, y, w, h, v)
+
+        for cl in self.clearing:
+            k = cl["life"] / cl["max_life"]
+            x, y, w, h = self.cell_rect(cl["r"], cl["c"])
+            self.draw_block(x, y, w, h, cl["color"], scale=0.35 + 0.7 * k)
+
+        if self.active_tool and self.drag_pos:
+            pad = 8 * self.scale
+            r = int((self.mouse_y - self.board_y - pad) // self.cell)
+            cc = int((self.mouse_x - self.board_x - pad) // self.cell)
+            if 0 <= r < SIZE and 0 <= cc < SIZE:
+                if self.active_tool == "bomb":
+                    for dr in (-1, 0, 1):
+                        for dc in (-1, 0, 1):
+                            rr, cc2 = r + dr, cc + dc
+                            if 0 <= rr < SIZE and 0 <= cc2 < SIZE:
+                                x, y, w, h = self.cell_rect(rr, cc2)
+                                self.rounded_rect(x, y, x + w, y + h, min(w, h) * 0.22,
+                                                  p["preview_bomb"], "")
+                elif self.active_tool == "row":
+                    for col2 in range(SIZE):
+                        x, y, w, h = self.cell_rect(r, col2)
+                        self.rounded_rect(x, y, x + w, y + h, min(w, h) * 0.22,
+                                          p["preview_row"], "")
+
+        for i, piece in enumerate(self.tray):
+            if piece.get("used"):
+                continue
+            slot_w = 100 * self.scale
+            slot_x = self.width / 2 - 150 * self.scale + i * slot_w
+            shape = piece["shape"]
+            cs = 17 * self.scale
+            gw = len(shape[0]) * cs + (len(shape[0]) - 1) * 3
+            gh = len(shape) * cs + (len(shape) - 1) * 3
+            ox = slot_x + slot_w / 2 - gw / 2
+            oy = self.tray_y + self.tray_h / 2 - gh / 2
+            for r in range(len(shape)):
+                for col in range(len(shape[0])):
+                    if shape[r][col]:
+                        self.draw_block(ox + col * (cs + 3), oy + r * (cs + 3), cs, cs, piece["color"])
+
+        if self.dragging and self.smooth_pos:
+            piece = self.dragging["piece"]
+            shape = piece["shape"]
+            gx, gy = self.smooth_pos
+            pad = 8 * self.scale
+            sr = int((gy - self.board_y - pad) // self.cell) - self.dragging["grab_row"]
+            sc = int((gx - self.board_x - pad) // self.cell) - self.dragging["grab_col"]
+            for r in range(len(shape)):
+                for col in range(len(shape[0])):
+                    if shape[r][col]:
+                        x, y, w, h = self.cell_rect(sr + r, sc + col)
+                        self.draw_block(x, y, w, h, piece["color"], scale=0.97)
+
+        for pt in self.particles:
+            k = max(0.0, pt["life"] / pt["max_life"])
+            size = max(2, pt["size"] * k)
+            canvas.create_rectangle(pt["x"] - size / 2, pt["y"] - size / 2,
+                                    pt["x"] + size / 2, pt["y"] + size / 2,
+                                    fill=pt["color"], outline="")
+
+        for w_word in self.pop_words:
+            k = w_word["life"] / w_word["max_life"]
+            canvas.create_text(w_word["x"], w_word["y"] - (1 - k) * 36,
+                               text=w_word["text"], fill=w_word["color"],
+                               font=("Segoe UI", int(w_word["size"]), "bold"))
+
+        for rng in self.rings:
+            k = 1 - rng["life"] / rng["max_life"]
+            radius = (26 + k * 66) * self.scale
+            canvas.create_oval(rng["x"] - radius, rng["y"] - radius,
+                               rng["x"] + radius, rng["y"] + radius,
+                               outline=p["pink"], width=3)
+
+        for car in self.cars:
+            k = 1 - car["life"] / car["max_life"]
+            x = car["from"] + (car["to"] - car["from"]) * k
+            canvas.create_text(x, car["y"], text="🚗",
+                               font=("Segoe UI Emoji", max(14, int(22 * self.scale))))
+
+        self._draw_cat()
+
+        if self.game_over:
+            canvas.create_rectangle(0, 0, self.width, self.height, fill="#000000", stipple="gray50", outline="")
+            mw, mh = 300 * self.scale, 180 * self.scale
+            mx, my = self.width / 2 - mw / 2, self.height / 2 - mh / 2
+            self.draw_shadow(mx, my, mx + mw, my + mh, 20 * self.scale, 5)
+            self.rounded_rect(mx, my, mx + mw, my + mh, 20 * self.scale, p["card"], p["card_line"], 1)
+            canvas.create_text(self.width / 2, self.height / 2 - 30 * self.scale, text="Игра окончена",
+                               fill=p["text"], font=("Segoe UI", int(18 * self.scale), "bold"))
+            canvas.create_text(self.width / 2, self.height / 2, text=f"Счёт: {self.score} · Рекорд: {self.record}",
+                               fill=p["muted"], font=("Segoe UI", int(12 * self.scale)))
+            bx2, by2 = self.width / 2 - 66 * self.scale, self.height / 2 + 34 * self.scale
+            self.rounded_rect(bx2, by2, bx2 + 132 * self.scale, by2 + 38 * self.scale,
+                              12 * self.scale, p["sand"], "")
+            canvas.create_text(self.width / 2, by2 + 19 * self.scale, text="Ещё раз", fill="#ffffff",
+                               font=("Segoe UI", int(14 * self.scale), "bold"))
+
+    def _draw_cat(self):
+        c = self.canvas
+        x, y, w, h = self.cat_rect
+        now = time.time()
+        off = math.sin(now * 18) * 6 if now < self.cat_dancing_until else math.sin(now * 2.2) * 2.5
+        y += off
+        c.create_oval(x + w * 0.2, y + h * 0.35, x + w * 0.8, y + h * 0.9,
+                      fill="#dcc09a", outline="")
+        c.create_oval(x + w * 0.28, y + h * 0.15, x + w * 0.72, y + h * 0.62,
+                      fill="#e6cca8", outline="")
+        c.create_oval(x + w * 0.38, y + h * 0.32, x + w * 0.44, y + h * 0.42,
+                      fill="#4d4740", outline="")
+        c.create_oval(x + w * 0.56, y + h * 0.32, x + w * 0.62, y + h * 0.42,
+                      fill="#4d4740", outline="")
+        c.create_polygon(x + w * 0.47, y + h * 0.45, x + w * 0.53, y + h * 0.45,
+                         x + w * 0.5, y + h * 0.5, fill="#d5a4ae", outline="")
+        if time.time() < self.cat_hint_until:
+            c.create_text(x + w / 2, y - 12, text=self.cat_hint_text, fill=self.pal()["muted"],
+                          font=("Segoe UI", max(8, int(9 * self.scale))))
+
+    # ---------- ввод ----------
+    def in_rect(self, x, y, rect):
+        rx, ry, rw, rh = rect
+        return rx <= x <= rx + rw and ry <= y <= ry + rh
+
+    def on_hover(self, e):
+        self.mouse_x, self.mouse_y = e.x, e.y
+        if self.dragging:
+            self.drag_pos = (e.x, e.y)
+
+    def on_press(self, e):
+        x, y = e.x, e.y
+        self.mouse_x, self.mouse_y = x, y
+        now = time.time()
+
+        if self.in_rect(x, y, self.theme_btn):
+            self.theme_dark = not self.theme_dark
+            save_json(THEME_FILE, {"dark": self.theme_dark})
+            return
+
+        cx, cy, cw, ch = self.cat_rect
+        if cx <= x <= cx + cw and cy <= y <= cy + ch:
+            self._feed_cat()
+            return
+
+        for i, key in enumerate(("bomb", "row", "joker")):
+            tx = self.tool_x0 + i * (self.tool_w + self.tool_gap)
+            if tx <= x <= tx + self.tool_w and self.tool_y <= y <= self.tool_y + self.tool_h:
+                if key == "bomb" and now >= self.bomb_ready_at:
+                    self.active_tool = None if self.active_tool == "bomb" else "bomb"
+                elif key == "row" and now >= self.row_ready_at:
+                    self.active_tool = None if self.active_tool == "row" else "row"
+                elif key == "joker":
+                    self._use_joker()
+                return
+
+        if self.game_over:
+            bx2, by2 = self.width / 2 - 66 * self.scale, self.height / 2 + 34 * self.scale
+            if bx2 <= x <= bx2 + 132 * self.scale and by2 <= y <= by2 + 38 * self.scale:
+                self._reset()
+            return
+
+        if self.active_tool:
+            pad = 8 * self.scale
+            r = int((y - self.board_y - pad) // self.cell)
+            c = int((x - self.board_x - pad) // self.cell)
+            if 0 <= r < SIZE and 0 <= c < SIZE:
+                if self.active_tool == "bomb":
+                    self._apply_bomb(r, c)
+                elif self.active_tool == "row":
+                    self._apply_row(r)
+            return
+
+        if self.tray_y <= y <= self.tray_y + self.tray_h:
+            for i, piece in enumerate(self.tray):
+                if piece.get("used"):
+                    continue
+                slot_w = 100 * self.scale
+                slot_x = self.width / 2 - 150 * self.scale + i * slot_w
+                if slot_x <= x <= slot_x + slot_w:
+                    shape = piece["shape"]
+                    cs = 17 * self.scale
+                    gw = len(shape[0]) * cs + (len(shape[0]) - 1) * 3
+                    gh = len(shape) * cs + (len(shape) - 1) * 3
+                    ox = slot_x + slot_w / 2 - gw / 2
+                    oy = self.tray_y + self.tray_h / 2 - gh / 2
+                    gr = max(0, min(len(shape) - 1, int((y - oy) // (cs + 3))))
+                    gc = max(0, min(len(shape[0]) - 1, int((x - ox) // (cs + 3))))
+                    self.dragging = {"piece": piece, "idx": i, "grab_row": gr, "grab_col": gc}
+                    self.drag_pos = (x, y)
+                    self.smooth_pos = (x, y)
+                    self.snap_to = None
+                    break
+
+    def on_motion(self, e):
+        self.mouse_x, self.mouse_y = e.x, e.y
+        if self.dragging:
+            self.drag_pos = (e.x, e.y)
+
+    def on_release(self, e):
+        if not self.dragging:
+            return
+        x, y = e.x, e.y
+        piece = self.dragging["piece"]
+        shape = piece["shape"]
+        pad = 8 * self.scale
+        sr = int((y - self.board_y - pad) // self.cell) - self.dragging["grab_row"]
+        sc = int((x - self.board_x - pad) // self.cell) - self.dragging["grab_col"]
+
+        if self._can_place(shape, sr, sc):
+            tx = self.board_x + pad + (sc + self.dragging["grab_col"]) * self.cell + self.cell / 2
+            ty = self.board_y + pad + (sr + self.dragging["grab_row"]) * self.cell + self.cell / 2
+            self.snap_to = (tx, ty)
+            self.snap_t = 0.0
+            for r in range(len(shape)):
+                for c in range(len(shape[0])):
+                    if shape[r][c]:
+                        self.board[sr + r][sc + c] = piece["color"]
+                        rx, ry, rw, rh = self.cell_rect(sr + r, sc + c)
+                        self._spawn_particles(rx + rw / 2, ry + rh / 2, piece["color"], 2, 26, 0.45)
+            piece["used"] = True
+            self.score += sum(sum(row) for row in shape) * 2 * (1 + self.boost_level)
+            self.score_bump_until = time.time() + 0.16
+            self._update_record()
+            self._check_lines()
+            if all(p.get("used") for p in self.tray):
+                self._new_tray()
+            self._check_tray_playable()
+            if not self._has_move():
+                self.game_over = True
+
+        self.dragging = None
+        self.drag_pos = None
+        self.smooth_pos = None
+
+    def toggle_fullscreen(self, e=None):
+        if not self.fullscreen:
+            self.windowed_size = (self.root.winfo_width(), self.root.winfo_height())
+        self.set_fullscreen(not self.fullscreen)
+
+    def set_fullscreen(self, val):
+        self.fullscreen = val
+        self.root.attributes("-fullscreen", val)
+        if not val:
+            self.root.geometry(f"{self.windowed_size[0]}x{self.windowed_size[1]}")
+        self.root.after(120, self._relayout_safe)
+        self.root.after(400, self._relayout_safe)
+
+    # ---------- игровой цикл ----------
+    def loop(self):
+        now = time.time()
+        dt = min(now - self.last_time, 0.05)
+        self.last_time = now
+
+        if self.dragging and self.drag_pos:
+            if self.smooth_pos is None:
+                self.smooth_pos = self.drag_pos
+            else:
+                k = min(1.0, dt * 24)
+                sx, sy = self.smooth_pos
+                tx, ty = self.drag_pos
+                self.smooth_pos = (sx + (tx - sx) * k, sy + (ty - sy) * k)
+
+        if self.snap_to and self.smooth_pos:
+            self.snap_t += dt / self.snap_duration
+            t = min(1.0, self.snap_t)
+            ease = 1 - (1 - t) ** 3
+            sx, sy = self.smooth_pos
+            tx, ty = self.snap_to
+            self.smooth_pos = (sx + (tx - sx) * ease * 0.35, sy + (ty - sy) * ease * 0.35)
+            if t >= 1.0:
+                self.snap_to = None
+
+        for p in self.particles[:]:
+            p["x"] += p["vx"] * dt
+            p["y"] += p["vy"] * dt
+            p["vy"] += 260 * dt
+            p["life"] -= dt
+            if p["life"] <= 0:
+                self.particles.remove(p)
+
+        for w in self.pop_words[:]:
+            w["life"] -= dt
+            if w["life"] <= 0:
+                self.pop_words.remove(w)
+
+        for r in self.rings[:]:
+            r["life"] -= dt
+            if r["life"] <= 0:
+                self.rings.remove(r)
+
+        for c in self.cars[:]:
+            c["life"] -= dt
+            if c["life"] <= 0:
+                self.cars.remove(c)
+
+        for cl in self.clearing[:]:
+            cl["life"] -= dt
+            if cl["life"] <= 0:
+                self.clearing.remove(cl)
+
+        self.draw()
+        self.root.after(FRAME_MS, self.loop)
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = BlockCrush(root)
+    root.mainloop()

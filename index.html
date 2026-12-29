@@ -43,7 +43,9 @@
   .round-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--card-line); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; box-shadow: 0 6px 18px var(--shadow); }
   .round-btn:active { transform: scale(0.92); }
 
-  /* При открытом меню фон размыт и затемнён */
+  .game-screen { display: none; flex-direction: column; align-items: center; gap: 8px; width: 100%; height: 100%; justify-content: center; }
+  .game-screen.active { display: flex; }
+
   body.menu-open #app,
   body.menu-open .top-btns,
   body.menu-open .credit,
@@ -205,12 +207,55 @@
   #secretBg { position: fixed; inset: 0; z-index: 1; pointer-events: none; display: none; overflow: hidden; }
   body.secret67 #secretBg { display: block; }
   .secret-line { position: absolute; font-weight: 900; color: rgba(255, 255, 255, 0.35); text-shadow: 0 0 10px rgba(0,0,0,0.18); white-space: nowrap; letter-spacing: 4px; user-select: none; }
+
+  /* ===== SUDOKU ===== */
+  #sdkScreen { gap: 10px; }
+  #sdkScreen .top { gap: 4px; }
+  .sdk-wrap { position: relative; width: min(92vw, 440px); aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--card-line); border-radius: 22px; padding: 8px; box-shadow: 0 10px 30px var(--shadow); z-index: 3; }
+  .sdk-board { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); background: var(--card); border-radius: 14px; overflow: hidden; }
+  .sdk-cell {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: clamp(16px, 4.6vw, 24px); color: var(--text);
+    background: var(--grid-bg); cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--card-line);
+    transition: background .1s, color .1s;
+  }
+  .sdk-cell.thick-r { box-shadow: inset 0 0 0 1px var(--card-line), inset 0 -2px 0 0 var(--text); }
+  .sdk-cell.thick-b { box-shadow: inset 0 0 0 1px var(--card-line), inset -2px 0 0 0 var(--text); }
+  .sdk-cell.thick-r.thick-b { box-shadow: inset 0 0 0 1px var(--card-line), inset 0 -2px 0 0 var(--text), inset -2px 0 0 0 var(--text); }
+  .sdk-cell.given { background: var(--sand-soft); color: var(--text); font-weight: 900; }
+  .sdk-cell.user { color: var(--sand); }
+  .sdk-cell.sel { background: var(--pink) !important; color: #fff !important; }
+  .sdk-cell.peer { background: var(--empty); }
+  .sdk-cell.same { background: var(--sand-soft) !important; }
+  .sdk-cell.conflict { color: #d05a5a !important; }
+  .sdk-cell.solved { animation: pop .3s ease forwards; }
+  .sdk-keypad { width: min(92vw, 440px); display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; z-index: 3; }
+  .sdk-key {
+    height: 46px; border-radius: 12px; background: var(--card); border: 1px solid var(--card-line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: var(--text); cursor: pointer;
+    box-shadow: 0 6px 18px var(--shadow); touch-action: manipulation;
+    transition: transform .1s, background .12s, color .12s;
+  }
+  .sdk-key:active { transform: scale(0.93); }
+  .sdk-key.erase { font-size: 16px; color: var(--muted); }
+  .sdk-key.done { opacity: 0.35; pointer-events: none; }
+  .sdk-actions { display: flex; gap: 8px; z-index: 3; }
+  .sdk-btn {
+    padding: 10px 16px; border-radius: 14px; background: var(--card);
+    border: 1px solid var(--card-line); box-shadow: 0 6px 18px var(--shadow);
+    font-size: 13px; font-weight: 800; cursor: pointer; color: var(--text);
+  }
+  .sdk-btn:active { transform: scale(0.95); }
+  .sdk-btn.primary { background: linear-gradient(135deg, var(--sand), var(--pink)); color: #fff; border-color: transparent; }
+  .sdk-btn:disabled { opacity: 0.4; cursor: default; }
+  .sdk-notes { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); z-index: 3; }
 </style>
 </head>
 <body>
 <div id="secretBg" aria-hidden="true"></div>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
 <div id="menuScreen">
   <div class="menu-logo">
     <svg viewBox="0 0 64 64" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
@@ -225,8 +270,8 @@
   <div class="menu-best">Рекорд <b id="menuBest">0</b></div>
   <div class="menu-buttons">
     <button class="menu-btn primary" id="btnBlock">🧱 Block</button>
-    <button class="menu-btn soon" id="btnSand">🏖 Sand Crush</button>
-    <button class="menu-btn soon" id="btn2248">🔢 2248</button>
+    <button class="menu-btn" id="btnSudoku">🔢 Судоку</button>
+    <button class="menu-btn" id="btn2248">🔢 2248</button>
   </div>
   <button class="menu-secret" id="btnSecret">🔒 Секретка</button>
   <div class="menu-note" id="menuNote"></div>
@@ -241,35 +286,70 @@
 </div>
 
 <div id="app">
-  <div class="top">
-    <div class="brand">
-      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <rect x="6" y="6" width="22" height="22" rx="5" fill="#cdaa78"/>
-        <rect x="36" y="6" width="22" height="22" rx="5" fill="#a6c09e"/>
-        <rect x="6" y="36" width="22" height="22" rx="5" fill="#9ab6c8"/>
-        <rect x="36" y="36" width="22" height="22" rx="5" fill="#d5a4ae"/>
-      </svg>
-      Block <span class="crush">Crush</span> <span class="crazy">Crazy</span>
+  <div class="game-screen active" id="blockScreen">
+    <div class="top">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="22" height="22" rx="5" fill="#cdaa78"/>
+          <rect x="36" y="6" width="22" height="22" rx="5" fill="#a6c09e"/>
+          <rect x="6" y="36" width="22" height="22" rx="5" fill="#9ab6c8"/>
+          <rect x="36" y="36" width="22" height="22" rx="5" fill="#d5a4ae"/>
+        </svg>
+        Block <span class="crush">Crush</span> <span class="crazy">Crazy</span>
+      </div>
+      <div class="score-row">
+        <div class="score-box"><div class="label">Счёт</div><div class="val" id="score">0</div></div>
+        <div class="record-box" id="recordBox"><div class="label">Рекорд</div><div class="val" id="record">0</div></div>
+      </div>
+      <div class="boost-wrap" id="boostWrap">
+        <span class="boost-label">Буст</span>
+        <div class="boost-bar"><div class="boost-fill" id="boostFill"></div></div>
+        <span class="boost-mult" id="boostMult">x1</span>
+      </div>
     </div>
-    <div class="score-row">
-      <div class="score-box"><div class="label">Счёт</div><div class="val" id="score">0</div></div>
-      <div class="record-box" id="recordBox"><div class="label">Рекорд</div><div class="val" id="record">0</div></div>
+    <div class="tools">
+      <div class="tool" id="toolBomb"><span class="ico">💣</span><span class="name">Бомба</span><div class="cd" id="cdBomb">15</div><div class="tool-tip">Бомба: взрывает 3×3. КД 15 с.</div></div>
+      <div class="tool" id="toolRow"><span class="ico">🚗</span><span class="name">Машина</span><div class="cd" id="cdRow">30</div><div class="tool-tip">Машина: ломает ряд. КД 30 с.</div></div>
+      <div class="tool" id="toolJoker"><span class="ico">🃏</span><span class="name">Джокер</span><div class="cd" id="cdJoker">0</div><div class="tool-tip">Джокер: новые фигуры. КД 20 с.</div></div>
     </div>
-    <div class="boost-wrap" id="boostWrap">
-      <span class="boost-label">Буст</span>
-      <div class="boost-bar"><div class="boost-fill" id="boostFill"></div></div>
-      <span class="boost-mult" id="boostMult">x1</span>
+    <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+    <div class="tray" id="tray"></div>
+  </div>
+
+  <div class="game-screen" id="sdkScreen">
+    <div class="top">
+      <div class="brand">🔢 Судоку</div>
+      <div class="score-row">
+        <div class="score-box"><div class="label">Счёт</div><div class="val" id="sdkScore">0</div></div>
+        <div class="record-box" id="sdkRecordBox"><div class="label">Рекорд</div><div class="val" id="sdkRecord">0</div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-box" style="min-width:110px"><div class="label">Заполнено</div><div class="val" id="sdkProgress" style="font-size:20px">0/81</div></div>
+      </div>
+    </div>
+    <div class="sdk-wrap"><div class="sdk-board" id="sdkBoard"></div></div>
+    <div class="sdk-keypad" id="sdkKeypad"></div>
+    <div class="sdk-actions">
+      <button class="sdk-btn" id="sdkHint">💡 Подсказка</button>
+      <button class="sdk-btn primary" id="sdkNew">Новая партия</button>
     </div>
   </div>
 
-  <div class="tools">
-    <div class="tool" id="toolBomb"><span class="ico">💣</span><span class="name">Бомба</span><div class="cd" id="cdBomb">15</div><div class="tool-tip">Бомба: взрывает 3×3. КД 15 с.</div></div>
-    <div class="tool" id="toolRow"><span class="ico">🚗</span><span class="name">Машина</span><div class="cd" id="cdRow">30</div><div class="tool-tip">Машина: ломает ряд. КД 30 с.</div></div>
-    <div class="tool" id="toolJoker"><span class="ico">🃏</span><span class="name">Джокер</span><div class="cd" id="cdJoker">0</div><div class="tool-tip">Джокер: новые фигуры. КД 20 с.</div></div>
+  <div class="game-screen" id="numScreen">
+    <div class="top">
+      <div class="brand">🔢 <span class="crush">2248</span></div>
+      <div class="score-row">
+        <div class="score-box"><div class="label">Счёт</div><div class="val" id="numScore">0</div></div>
+        <div class="record-box" id="numRecordBox"><div class="label">Рекорд</div><div class="val" id="numRecord">0</div></div>
+      </div>
+    </div>
+    <div class="num-wrap"><div class="num-board" id="numBoard"></div></div>
+    <div class="num-hint">Соединяй одинаковые числа в цепочку (по горизонтали/вертикали). Цепочка из 2+ плиток сливается в одно число ×2.</div>
+    <div class="num-btns">
+      <button class="num-btn" id="numUndo">↩ Отмена</button>
+      <button class="num-btn primary" id="numNew">Новая партия</button>
+    </div>
   </div>
-
-  <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
-  <div class="tray" id="tray"></div>
 </div>
 
 <div class="overlay" id="overlay">
@@ -313,7 +393,7 @@
 </div>
 
 <script>
-// ================= ЗВУКИ =================
+// ================= ЗВУК =================
 const Sound = (() => {
   let ctx = null, enabled = true;
   try { enabled = localStorage.getItem("bcc_sound") !== "off"; } catch {}
@@ -348,21 +428,181 @@ const Sound = (() => {
     catDance() { [523, 659, 784, 659, 523, 784, 880, 784].forEach((n, i) => tone(n, 0.11, "triangle", 0.09, i * 0.11)); },
     gameOver() { tone(300, 0.20, "sine", 0.10); tone(240, 0.25, "sine", 0.10, 0.15); tone(180, 0.40, "sine", 0.10, 0.32); },
     secret() { [660, 880, 1100, 1320].forEach((n, i) => tone(n, 0.12, "triangle", 0.1, i * 0.1)); },
-    menuClick() { tone(600, 0.06, "triangle", 0.08); }
+    menuClick() { tone(600, 0.06, "triangle", 0.08); },
+    sdkPlace() { tone(520, 0.07, "sine", 0.09); },
+    sdkWin() { [523, 659, 784, 1046].forEach((n, i) => tone(n, 0.14, "triangle", 0.1, i * 0.12)); },
+    sdkErr() { tone(220, 0.10, "sine", 0.07); },
+    numMerge() { tone(620, 0.08, "triangle", 0.09); tone(880, 0.10, "sine", 0.08, 0.06); },
+    numFail() { tone(220, 0.10, "sine", 0.07); }
   };
 })();
+
+// ================= СЕССИОННЫЕ РЕКОРДЫ =================
+const Records = {
+  _r: { block: 0, sdk: 0, num: 0 },
+  get(game) { return this._r[game] || 0; },
+  trySet(game, score) {
+    if (score > (this._r[game] || 0)) { this._r[game] = score; return true; }
+    return false;
+  },
+  resetAll() { this._r = { block: 0, sdk: 0, num: 0 }; }
+};
+window.addEventListener("beforeunload", () => Records.resetAll());
+window.addEventListener("pagehide", () => Records.resetAll());
+
+// ================= UI / THEME / SOUND / SECRET =================
+const themeBtn = document.getElementById("themeBtn");
 const soundBtn = document.getElementById("soundBtn");
+const secretBtn = document.getElementById("secretBtn");
+const secretModal = document.getElementById("secretModal");
+const secretInput = document.getElementById("secretInput");
+const secretBg = document.getElementById("secretBg");
+const menuBtn = document.getElementById("menuBtn");
+const menuScreen = document.getElementById("menuScreen");
+const menuBest = document.getElementById("menuBest");
+const menuNote = document.getElementById("menuNote");
+const nameModal = document.getElementById("nameModal");
+const nameInput = document.getElementById("nameInput");
+const btnSecret = document.getElementById("btnSecret");
+const catEl = document.getElementById("cat");
+const catHint = document.getElementById("catHint");
+const flashScreen = document.getElementById("flashScreen");
+const bigText = document.getElementById("bigText");
+
 function syncSoundBtn() { soundBtn.textContent = Sound.isEnabled() ? "🔊" : "🔇"; }
 syncSoundBtn();
 soundBtn.addEventListener("pointerdown", e => { e.preventDefault(); Sound.setEnabled(!Sound.isEnabled()); syncSoundBtn(); });
 
-// ================= ИГРА =================
+themeBtn.addEventListener("pointerdown", e => {
+  e.preventDefault(); document.body.classList.toggle("dark");
+  const dark = document.body.classList.contains("dark");
+  themeBtn.textContent = dark ? "☀️" : "🌙";
+  try { localStorage.setItem("bcc_theme", dark ? "dark" : "light"); } catch {}
+});
+
+// ---- глобал ----
+let currentGame = "block";
+let paused = true;
+let gameOver = false;
+let score = 0;
+
+function getCurrentScore() {
+  if (currentGame === "sdk") return sdkScoreVal;
+  if (currentGame === "num") return numScoreVal;
+  return score;
+}
+function syncScoreToUi() {
+  const v = getCurrentScore();
+  if (currentGame === "block") scoreEl.textContent = v;
+  else if (currentGame === "sdk") sdkScoreEl.textContent = v;
+  else if (currentGame === "num") numScoreEl.textContent = v;
+}
+function spendCurrentScore(n) {
+  if (currentGame === "sdk") { sdkScoreVal -= n; sdkScoreEl.textContent = sdkScoreVal; }
+  else if (currentGame === "num") { numScoreVal -= n; numScoreEl.textContent = numScoreVal; }
+  else { score -= n; scoreEl.textContent = score; }
+}
+
+// ---- кот ----
+let freeCat = false;
+try { freeCat = localStorage.getItem("bcc_secret_name") === "eldar"; } catch {}
+function feedCat() {
+  if (paused) return;
+  if (gameOver) return;
+  if (!freeCat) {
+    const cur = getCurrentScore();
+    if (cur < 500) {
+      catHint.textContent = "Нужно 500 очков"; catHint.classList.add("show");
+      setTimeout(() => catHint.classList.remove("show"), 1400); return;
+    }
+    if (cur < 67) {
+      catHint.textContent = "Нужно 67 очков"; catHint.classList.add("show");
+      setTimeout(() => catHint.classList.remove("show"), 1400); return;
+    }
+    spendCurrentScore(67);
+  }
+  Sound.feedCat();
+  catEl.classList.add("dancing");
+  catHint.textContent = freeCat ? "Бесплатный танец!" : "Танец! −67";
+  catHint.classList.add("show");
+  setTimeout(() => catHint.classList.remove("show"), 1400);
+  setTimeout(() => catEl.classList.remove("dancing"), 2600);
+  Sound.catDance();
+  const r = catEl.getBoundingClientRect();
+  spawnParticles(r.left + r.width / 2, r.top + 10, "#d5a4ae", 5);
+}
+catEl.addEventListener("pointerdown", e => { e.preventDefault(); feedCat(); });
+
+// ---- секреты ----
+const SECRET_TEXT = "67 ЛЕХА ЭЛЬДАР СЕРЕГА 67";
+function buildSecretBg() {
+  secretBg.innerHTML = "";
+  const h = window.innerHeight, rows = Math.ceil(h / 90) + 1;
+  for (let i = 0; i < rows; i++) {
+    const line = document.createElement("div"); line.className = "secret-line";
+    line.textContent = SECRET_TEXT + "   " + SECRET_TEXT;
+    const size = 28 + (i % 3) * 12;
+    line.style.fontSize = size + "px";
+    line.style.top = (i * 90 - 10) + "px";
+    line.style.left = ((i % 2) ? -120 : 40) + "px";
+    line.style.transform = `rotate(${(i % 2 ? 1 : -1) * 2}deg)`;
+    line.style.opacity = 0.25 + (i % 3) * 0.08;
+    secretBg.appendChild(line);
+  }
+}
+function enableSecret67() { buildSecretBg(); document.body.classList.add("secret67"); Sound.secret(); }
+function disableSecrets() { document.body.classList.remove("secret67", "secret6767"); secretBg.innerHTML = ""; }
+function openSecret() { secretInput.value = ""; secretModal.classList.add("show"); setTimeout(() => secretInput.focus(), 50); }
+function closeSecret() { secretModal.classList.remove("show"); }
+function applySecret() {
+  const val = secretInput.value.trim();
+  if (val === "67") { disableSecrets(); enableSecret67(); closeSecret(); }
+  else if (val === "6767") { disableSecrets(); document.body.classList.add("secret6767"); Sound.secret(); closeSecret(); }
+  else { secretInput.style.borderColor = "#d06c75"; setTimeout(() => secretInput.style.borderColor = "", 500); }
+}
+secretBtn.addEventListener("pointerdown", e => { e.preventDefault(); openSecret(); });
+document.getElementById("secretOk").addEventListener("click", applySecret);
+document.getElementById("secretCancel").addEventListener("click", closeSecret);
+secretInput.addEventListener("keydown", e => { if (e.key === "Enter") applySecret(); });
+let keyBuffer = "";
+window.addEventListener("keydown", e => {
+  if (document.activeElement === secretInput || document.activeElement === nameInput) return;
+  if (/^[0-9]$/.test(e.key)) {
+    keyBuffer = (keyBuffer + e.key).slice(-4);
+    if (keyBuffer.endsWith("67")) {
+      secretInput.value = keyBuffer === "6767" ? "6767" : "67";
+      applySecret(); keyBuffer = "";
+    }
+  }
+});
+window.addEventListener("resize", () => { if (document.body.classList.contains("secret67")) buildSecretBg(); });
+
+function openNameModal() { nameInput.value = ""; nameModal.classList.add("show"); setTimeout(() => nameInput.focus(), 50); }
+function closeNameModal() { nameModal.classList.remove("show"); }
+function applyNameAnswer() {
+  const val = nameInput.value.trim().toLowerCase();
+  if (val === "эльдар" || val === "eldar") {
+    freeCat = true;
+    try { localStorage.setItem("bcc_secret_name", "eldar"); } catch {}
+    btnSecret.textContent = "🔓 Секретка активна (Эльдар)";
+    menuNote.textContent = "Секретка открыта! Кот теперь бесплатный.";
+    setTimeout(() => { menuNote.textContent = ""; }, 2200);
+    Sound.secret(); closeNameModal();
+  } else {
+    nameInput.style.borderColor = "#d06c75";
+    menuNote.textContent = "Неверное имя. Попробуй ещё раз.";
+    setTimeout(() => { nameInput.style.borderColor = ""; menuNote.textContent = ""; }, 1500);
+  }
+}
+btnSecret.addEventListener("click", () => { Sound.menuClick(); openNameModal(); });
+document.getElementById("nameOk").addEventListener("click", applyNameAnswer);
+document.getElementById("nameCancel").addEventListener("click", closeNameModal);
+nameInput.addEventListener("keydown", e => { if (e.key === "Enter") applyNameAnswer(); });
+
+// ================= BLOCK CRUSH =================
 const SIZE = 8;
 const BASE_COLORS = ["#e05a5a", "#5abf6a", "#5a8fe0", "#e0b84a", "#b07ae0", "#e07ab0"];
 let BLOCK_COLORS = BASE_COLORS.slice();
-const RECORD_KEY = "block_crush_crazy_record_v3";
-const THEME_KEY = "bcc_theme";
-const SECRET_NAME_KEY = "bcc_secret_name";
 const SHAPES = [
   [[1]], [[1,1]], [[1,1,1]], [[1,1,1,1]],
   [[1],[1]], [[1],[1],[1]], [[1],[1],[1],[1]],
@@ -382,15 +622,12 @@ const WORDS = {
   4: ["CRAZY!", "UNREAL!", "GODLIKE", "MEGA"],
 };
 
-let board = [], score = 0, record = 0, tray = [];
+let board = [], tray = [];
 let dragging = null, ghost = null;
 let ghostPos = {x: 0, y: 0}, smoothPos = {x: 0, y: 0};
-let gameOver = false;
 let boostLevel = 0, boostProgress = 0, turnsWithoutLines = 0;
 let activeTool = null;
 let bombReadyAt = 0, rowReadyAt = 0, jokerReadyAt = 0;
-let paused = true;
-let freeCat = false;
 
 const boardEl = document.getElementById("board");
 const boardWrap = document.getElementById("boardWrap");
@@ -403,28 +640,6 @@ const boostFill = document.getElementById("boostFill");
 const boostMultEl = document.getElementById("boostMult");
 const overlay = document.getElementById("overlay");
 const finalText = document.getElementById("finalText");
-const themeBtn = document.getElementById("themeBtn");
-const catEl = document.getElementById("cat");
-const catHint = document.getElementById("catHint");
-const secretBtn = document.getElementById("secretBtn");
-const secretModal = document.getElementById("secretModal");
-const secretInput = document.getElementById("secretInput");
-const secretBg = document.getElementById("secretBg");
-const menuBtn = document.getElementById("menuBtn");
-const menuScreen = document.getElementById("menuScreen");
-const menuBest = document.getElementById("menuBest");
-const menuNote = document.getElementById("menuNote");
-const nameModal = document.getElementById("nameModal");
-const nameInput = document.getElementById("nameInput");
-const btnSecret = document.getElementById("btnSecret");
-
-function loadData() {
-  try { record = parseInt(localStorage.getItem(RECORD_KEY) || "0", 10); } catch { record = 0; }
-  recordEl.textContent = record;
-  menuBest.textContent = record;
-  try { if (localStorage.getItem(THEME_KEY) === "dark") { document.body.classList.add("dark"); themeBtn.textContent = "☀️"; } } catch {}
-  try { freeCat = localStorage.getItem(SECRET_NAME_KEY) === "eldar"; } catch {}
-}
 
 function initBoard() {
   board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
@@ -540,14 +755,14 @@ function registerTurn() {
   turnsWithoutLines++;
   if (turnsWithoutLines >= 5) { boostLevel = 0; boostProgress = 0; turnsWithoutLines = 0; updateBoostUI(); }
 }
-function updateRecordLive() {
-  if (score > record) {
-    record = score; recordEl.textContent = record; menuBest.textContent = record;
-    try { localStorage.setItem(RECORD_KEY, String(record)); } catch {}
-    recordBox.classList.add("bump"); setTimeout(() => recordBox.classList.remove("bump"), 300);
+function updateBlockRecordLive() {
+  if (Records.trySet("block", score)) {
+    recordEl.textContent = Records.get("block");
+    recordBox.classList.add("bump");
+    setTimeout(() => recordBox.classList.remove("bump"), 300);
   }
 }
-function addScore(pts) { score += pts; scoreEl.textContent = score; updateRecordLive(); }
+function addScore(pts) { score += pts; scoreEl.textContent = score; updateBlockRecordLive(); }
 function spawnParticles(x, y, color, count = 6, spread = 40, life = 600) {
   for (let i = 0; i < count; i++) {
     const p = document.createElement("div"); p.className = "particle";
@@ -607,23 +822,21 @@ function clearFlashTheme() {
   clearFlashTimer = setTimeout(() => document.body.classList.remove("clear-flash-" + pick), 1500);
 }
 function fullClearEffect() {
-  const fs = document.getElementById("flashScreen");
-  fs.classList.add("show"); setTimeout(() => fs.classList.remove("show"), 180);
+  flashScreen.classList.add("show"); setTimeout(() => flashScreen.classList.remove("show"), 180);
   boardWrap.classList.add("clear-flash"); setTimeout(() => boardWrap.classList.remove("clear-flash"), 500);
   for (let i = 0; i < 60; i++) spawnParticles(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.7, BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)], 1, 90, 800);
-  const bt = document.getElementById("bigText");
-  bt.textContent = "ЧИСТОЕ ПОЛЕ! +100"; bt.classList.add("show");
-  setTimeout(() => bt.classList.remove("show"), 1200);
+  bigText.textContent = "ЧИСТОЕ ПОЛЕ! +100"; bigText.classList.add("show");
+  setTimeout(() => bigText.classList.remove("show"), 1200);
   clearFlashTheme();
   registerLines(5);
   addScore(Math.round(100 * (1 + boostLevel)));
 }
 function endGame() {
   gameOver = true;
-  finalText.textContent = `Твой счёт: ${score} · Рекорд: ${record}`;
+  finalText.textContent = `Твой счёт: ${score} · Рекорд: ${Records.get("block")}`;
   overlay.classList.add("show");
   Sound.gameOver();
-  updateRecordLive();
+  updateBlockRecordLive();
 }
 function restart() {
   gameOver = false; score = 0; boostLevel = 0; boostProgress = 0; turnsWithoutLines = 0;
@@ -759,154 +972,6 @@ function onGlobalUp(e) {
   window.removeEventListener("pointercancel", onGlobalUp);
   dragging = null;
 }
-
-// ===== КОТ: бесплатный, если открыта секретка Эльдар =====
-function feedCat() {
-  if (paused || gameOver) return;
-  if (!freeCat) {
-    if (score < 500) { catHint.textContent = "Нужно 500 очков"; catHint.classList.add("show"); setTimeout(() => catHint.classList.remove("show"), 1400); return; }
-    if (score < 67) { catHint.textContent = "Нужно 67 очков"; catHint.classList.add("show"); setTimeout(() => catHint.classList.remove("show"), 1400); return; }
-    addScore(-67);
-  }
-  Sound.feedCat();
-  catEl.classList.add("dancing");
-  catHint.textContent = freeCat ? "Бесплатный танец!" : "Танец! −67";
-  catHint.classList.add("show");
-  setTimeout(() => catHint.classList.remove("show"), 1400);
-  setTimeout(() => catEl.classList.remove("dancing"), 2600);
-  Sound.catDance();
-  const r = catEl.getBoundingClientRect();
-  spawnParticles(r.left + r.width / 2, r.top + 10, "#d5a4ae", 5);
-}
-catEl.addEventListener("pointerdown", e => { e.preventDefault(); feedCat(); });
-
-themeBtn.addEventListener("pointerdown", e => {
-  e.preventDefault(); document.body.classList.toggle("dark");
-  const dark = document.body.classList.contains("dark");
-  themeBtn.textContent = dark ? "☀️" : "🌙";
-  try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
-});
-
-// ===== СЕКРЕТ 67 / 6767 =====
-const SECRET_TEXT = "67 ЛЕХА ЭЛЬДАР СЕРЕГА 67";
-function buildSecretBg() {
-  secretBg.innerHTML = "";
-  const h = window.innerHeight, rows = Math.ceil(h / 90) + 1;
-  for (let i = 0; i < rows; i++) {
-    const line = document.createElement("div"); line.className = "secret-line";
-    line.textContent = SECRET_TEXT + "   " + SECRET_TEXT;
-    const size = 28 + (i % 3) * 12;
-    line.style.fontSize = size + "px";
-    line.style.top = (i * 90 - 10) + "px";
-    line.style.left = ((i % 2) ? -120 : 40) + "px";
-    line.style.transform = `rotate(${(i % 2 ? 1 : -1) * 2}deg)`;
-    line.style.opacity = 0.25 + (i % 3) * 0.08;
-    secretBg.appendChild(line);
-  }
-}
-function enableSecret67() { buildSecretBg(); document.body.classList.add("secret67"); Sound.secret(); }
-function disableSecrets() {
-  document.body.classList.remove("secret67", "secret6767");
-  secretBg.innerHTML = "";
-  BLOCK_COLORS = BASE_COLORS.slice();
-}
-function openSecret() { secretInput.value = ""; secretModal.classList.add("show"); setTimeout(() => secretInput.focus(), 50); }
-function closeSecret() { secretModal.classList.remove("show"); }
-function applySecret() {
-  const val = secretInput.value.trim();
-  if (val === "67") { disableSecrets(); enableSecret67(); closeSecret(); }
-  else if (val === "6767") {
-    disableSecrets(); document.body.classList.add("secret6767");
-    BLOCK_COLORS = ["#676767","#676767","#676767","#676767","#676767","#676767"];
-    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (board[r][c]) board[r][c] = "#676767";
-    for (const p of tray) if (!p.used) p.color = "#676767";
-    renderBoard(); renderTray(); Sound.secret(); closeSecret();
-  } else { secretInput.style.borderColor = "#d06c75"; setTimeout(() => secretInput.style.borderColor = "", 500); }
-}
-secretBtn.addEventListener("pointerdown", e => { e.preventDefault(); openSecret(); });
-document.getElementById("secretOk").addEventListener("click", applySecret);
-document.getElementById("secretCancel").addEventListener("click", closeSecret);
-secretInput.addEventListener("keydown", e => { if (e.key === "Enter") applySecret(); });
-let keyBuffer = "";
-window.addEventListener("keydown", e => {
-  if (document.activeElement === secretInput || document.activeElement === nameInput) return;
-  if (/^[0-9]$/.test(e.key)) {
-    keyBuffer = (keyBuffer + e.key).slice(-4);
-    if (keyBuffer.endsWith("67")) {
-      secretInput.value = keyBuffer === "6767" ? "6767" : "67";
-      applySecret(); keyBuffer = "";
-    }
-  }
-});
-window.addEventListener("resize", () => { if (document.body.classList.contains("secret67")) buildSecretBg(); });
-
-// ===== меню =====
-function showMenu() {
-  paused = true;
-  document.body.classList.add("menu-open");
-  menuBest.textContent = record;
-  menuScreen.classList.remove("hidden");
-  menuNote.textContent = "";
-  if (freeCat) btnSecret.textContent = "🔓 Секретка активна (Эльдар)";
-  else btnSecret.textContent = "🔒 Секретка";
-}
-function hideMenu() {
-  paused = false;
-  document.body.classList.remove("menu-open");
-  menuScreen.classList.add("hidden");
-  initBoard();
-  newTray();
-  checkTrayPlayable();
-  renderBoard();
-  score = 0; boostLevel = 0; boostProgress = 0; turnsWithoutLines = 0;
-  scoreEl.textContent = "0";
-  updateBoostUI();
-  gameOver = false;
-  overlay.classList.remove("show");
-}
-menuBtn.addEventListener("pointerdown", e => { e.preventDefault(); Sound.menuClick(); showMenu(); });
-window.addEventListener("keydown", e => { if (e.key === "Escape") showMenu(); });
-
-document.getElementById("btnBlock").addEventListener("click", () => { Sound.menuClick(); hideMenu(); });
-document.getElementById("btnSand").addEventListener("click", () => {
-  Sound.menuClick();
-  menuNote.textContent = "Sand Crush скоро появится!";
-  setTimeout(() => { if (menuNote.textContent === "Sand Crush скоро появится!") menuNote.textContent = ""; }, 1800);
-});
-document.getElementById("btn2248").addEventListener("click", () => {
-  Sound.menuClick();
-  menuNote.textContent = "2248 скоро появится!";
-  setTimeout(() => { if (menuNote.textContent === "2248 скоро появится!") menuNote.textContent = ""; }, 1800);
-});
-
-// ===== секретка «Как тебя зовут?» =====
-function openNameModal() {
-  nameInput.value = "";
-  nameModal.classList.add("show");
-  setTimeout(() => nameInput.focus(), 50);
-}
-function closeNameModal() { nameModal.classList.remove("show"); }
-function applyNameAnswer() {
-  const val = nameInput.value.trim().toLowerCase();
-  if (val === "эльдар" || val === "eldar") {
-    freeCat = true;
-    try { localStorage.setItem(SECRET_NAME_KEY, "eldar"); } catch {}
-    btnSecret.textContent = "🔓 Секретка активна (Эльдар)";
-    menuNote.textContent = "Секретка открыта! Кот теперь бесплатный.";
-    setTimeout(() => { menuNote.textContent = ""; }, 2200);
-    Sound.secret();
-    closeNameModal();
-  } else {
-    nameInput.style.borderColor = "#d06c75";
-    menuNote.textContent = "Неверное имя. Попробуй ещё раз.";
-    setTimeout(() => { nameInput.style.borderColor = ""; menuNote.textContent = ""; }, 1500);
-  }
-}
-btnSecret.addEventListener("click", () => { Sound.menuClick(); openNameModal(); });
-document.getElementById("nameOk").addEventListener("click", applyNameAnswer);
-document.getElementById("nameCancel").addEventListener("click", closeNameModal);
-nameInput.addEventListener("keydown", e => { if (e.key === "Enter") applyNameAnswer(); });
-
 boardEl.addEventListener("pointermove", e => {
   if (paused || !activeTool || gameOver) return;
   const {row, col} = getPlacement(e.clientX, e.clientY);
@@ -935,35 +1000,525 @@ document.getElementById("toolBomb").addEventListener("pointerdown", e => { e.pre
 document.getElementById("toolRow").addEventListener("pointerdown", e => { e.preventDefault(); useRow(); });
 document.getElementById("toolJoker").addEventListener("pointerdown", e => { e.preventDefault(); useJoker(); });
 
-function loop() {
-  if (!paused && dragging && ghost) {
+// ================= SUDOKU =================
+const SDK_N = 9;
+let sdkSolution = null;     // полное верное поле
+let sdkBoard = null;        // текущие значения (0 = пусто)
+let sdkGiven = null;        // true, если клетка изначально дана
+let sdkSelected = null;     // {r,c}
+let sdkScoreVal = 0;
+let sdkSolved = false;
+
+const sdkBoardEl = document.getElementById("sdkBoard");
+const sdkKeypadEl = document.getElementById("sdkKeypad");
+const sdkScoreEl = document.getElementById("sdkScore");
+const sdkRecordEl = document.getElementById("sdkRecord");
+const sdkRecordBox = document.getElementById("sdkRecordBox");
+const sdkProgressEl = document.getElementById("sdkProgress");
+
+// --- генератор: заполненное поле через backtracking со случайным порядком ---
+function sdkGenerateSolution() {
+  const g = Array.from({ length: 9 }, () => Array(9).fill(0));
+  function ok(r, c, v) {
+    for (let i = 0; i < 9; i++) {
+      if (g[r][i] === v || g[i][c] === v) return false;
+    }
+    const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+      if (g[br + i][bc + j] === v) return false;
+    return true;
+  }
+  function fill(pos) {
+    if (pos === 81) return true;
+    const r = Math.floor(pos / 9), c = pos % 9;
+    if (g[r][c] !== 0) return fill(pos + 1);
+    const nums = [1,2,3,4,5,6,7,8,9];
+    for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    for (const v of nums) {
+      if (ok(r, c, v)) {
+        g[r][c] = v;
+        if (fill(pos + 1)) return true;
+        g[r][c] = 0;
+      }
+    }
+    return false;
+  }
+  fill(0);
+  return g;
+}
+
+// --- проверка уникальности решения (быстрый счётчик до 2) ---
+function sdkCountSolutions(grid, limit = 2) {
+  const g = grid.map(row => row.slice());
+  let count = 0;
+  function candidates(r, c) {
+    const used = new Set();
+    for (let i = 0; i < 9; i++) { used.add(g[r][i]); used.add(g[i][c]); }
+    const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) used.add(g[br + i][bc + j]);
+    const out = [];
+    for (let v = 1; v <= 9; v++) if (!used.has(v)) out.push(v);
+    return out;
+  }
+  function solve() {
+    let best = null, bestCands = null;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      if (g[r][c] !== 0) continue;
+      const cands = candidates(r, c);
+      if (cands.length === 0) return;
+      if (!bestCands || cands.length < bestCands.length) {
+        best = { r, c }; bestCands = cands;
+        if (cands.length === 1) break;
+      }
+    }
+    if (!best) { count++; return; }
+    for (const v of bestCands) {
+      g[best.r][best.c] = v;
+      solve();
+      g[best.r][best.c] = 0;
+      if (count >= limit) return;
+    }
+  }
+  solve();
+  return count;
+}
+
+// --- вырезаем клетки, сохраняя уникальность; количество вырезанных зависит от сложности ---
+function sdkMakePuzzle(solution, holes) {
+  const puzzle = solution.map(row => row.slice());
+  const cells = [];
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) cells.push([r, c]);
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
+  let removed = 0;
+  for (const [r, c] of cells) {
+    if (removed >= holes) break;
+    const bak = puzzle[r][c];
+    puzzle[r][c] = 0;
+    if (sdkCountSolutions(puzzle, 2) !== 1) {
+      puzzle[r][c] = bak;        // ломает уникальность — вернуть
+    } else {
+      removed++;
+    }
+  }
+  return puzzle;
+}
+
+function sdkInit() {
+  sdkSolution = sdkGenerateSolution();
+  // сложность: 45–55 пустых клеток, рандомно
+  const holes = 45 + Math.floor(Math.random() * 11);
+  const puzzle = sdkMakePuzzle(sdkSolution, holes);
+  sdkBoard = puzzle.map(row => row.slice());
+  sdkGiven = puzzle.map(row => row.map(v => v !== 0));
+  sdkSelected = null;
+  sdkScoreVal = 0;
+  sdkSolved = false;
+  sdkScoreEl.textContent = "0";
+  sdkProgressEl.textContent = "0/81";
+  sdkRender();
+  sdkRenderKeypad();
+  sdkUpdateProgress();
+}
+
+function sdkRender() {
+  if (!sdkBoardEl.children.length || sdkBoardEl.children.length !== 81) {
+    sdkBoardEl.innerHTML = "";
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      const el = document.createElement("div");
+      el.className = "sdk-cell";
+      if (c === 2 || c === 5) el.classList.add("thick-b");
+      if (r === 2 || r === 5) el.classList.add("thick-r");
+      el.addEventListener("pointerdown", e => { e.preventDefault(); sdkSelect(r, c); });
+      sdkBoardEl.appendChild(el);
+    }
+  }
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+    const el = sdkBoardEl.children[r * 9 + c];
+    const v = sdkBoard[r][c];
+    el.textContent = v ? String(v) : "";
+    el.classList.toggle("given", sdkGiven[r][c]);
+    el.classList.toggle("user", !sdkGiven[r][c] && v !== 0);
+    el.classList.toggle("sel", !!sdkSelected && sdkSelected.r === r && sdkSelected.c === c);
+    el.classList.remove("peer", "same", "conflict");
+    if (sdkSelected) {
+      const sr = sdkSelected.r, sc = sdkSelected.c;
+      const sameRow = r === sr, sameCol = c === sc;
+      const sameBox = Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3);
+      if ((sameRow || sameCol || sameBox) && !(r === sr && c === sc)) el.classList.add("peer");
+      const sv = sdkBoard[sr][sc];
+      if (sv && v === sv && !(r === sr && c === sc)) el.classList.add("same");
+    }
+    if (v !== 0 && !sdkGiven[r][c] && sdkHasConflict(r, c, v)) el.classList.add("conflict");
+  }
+}
+
+function sdkSelect(r, c) {
+  if (paused || sdkSolved) return;
+  sdkSelected = { r, c };
+  sdkRender();
+}
+
+function sdkHasConflict(r, c, v) {
+  for (let i = 0; i < 9; i++) {
+    if (i !== c && sdkBoard[r][i] === v) return true;
+    if (i !== r && sdkBoard[i][c] === v) return true;
+  }
+  const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const rr = br + i, cc = bc + j;
+    if ((rr !== r || cc !== c) && sdkBoard[rr][cc] === v) return true;
+  }
+  return false;
+}
+
+function sdkRenderKeypad() {
+  sdkKeypadEl.innerHTML = "";
+  for (let v = 1; v <= 9; v++) {
+    const k = document.createElement("div");
+    k.className = "sdk-key";
+    k.textContent = String(v);
+    k.dataset.v = v;
+    k.addEventListener("pointerdown", e => { e.preventDefault(); sdkPlace(v); });
+    sdkKeypadEl.appendChild(k);
+  }
+  const er = document.createElement("div");
+  er.className = "sdk-key erase";
+  er.textContent = "✕";
+  er.addEventListener("pointerdown", e => { e.preventDefault(); sdkPlace(0); });
+  sdkKeypadEl.appendChild(er);
+}
+
+function sdkPlace(v) {
+  if (paused || sdkSolved || !sdkSelected) return;
+  const { r, c } = sdkSelected;
+  if (sdkGiven[r][c]) return;
+  if (v === 0) {
+    sdkBoard[r][c] = 0;
+  } else {
+    sdkBoard[r][c] = v;
+    Sound.sdkPlace();
+    if (sdkHasConflict(r, c, v)) Sound.sdkErr();
+    else {
+      sdkScoreVal += 10;
+      sdkScoreEl.textContent = sdkScoreVal;
+      sdkUpdateRecord();
+    }
+  }
+  sdkRender();
+  sdkUpdateProgress();
+  sdkCheckSolved();
+}
+
+function sdkUpdateProgress() {
+  let filled = 0;
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) if (sdkBoard[r][c] !== 0) filled++;
+  sdkProgressEl.textContent = filled + "/81";
+  // прячем цифры, которые уже все 9 на поле
+  const counts = Array(10).fill(0);
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { const v = sdkBoard[r][c]; if (v) counts[v]++; }
+  sdkKeypadEl.querySelectorAll(".sdk-key").forEach(el => {
+    const v = parseInt(el.dataset.v, 10);
+    if (!v) return;
+    el.classList.toggle("done", counts[v] >= 9);
+  });
+}
+
+function sdkUpdateRecord() {
+  if (Records.trySet("sdk", sdkScoreVal)) {
+    sdkRecordEl.textContent = Records.get("sdk");
+    sdkRecordBox.classList.add("bump");
+    setTimeout(() => sdkRecordBox.classList.remove("bump"), 300);
+  }
+}
+
+function sdkCheckSolved() {
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+    if (sdkBoard[r][c] === 0) return;
+    if (sdkBoard[r][c] !== sdkSolution[r][c]) return;
+  }
+  sdkSolved = true;
+  sdkScoreVal += 500;
+  sdkScoreEl.textContent = sdkScoreVal;
+  sdkUpdateRecord();
+  Sound.sdkWin();
+  bigText.textContent = "СУДОКУ РЕШЕНО! +500";
+  bigText.classList.add("show");
+  setTimeout(() => bigText.classList.remove("show"), 1400);
+  // вспышка по всем клеткам
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+    const el = sdkBoardEl.children[r * 9 + c];
+    el.classList.add("solved");
+    setTimeout(() => el.classList.remove("solved"), 320);
+  }
+}
+
+function sdkHint() {
+  if (paused || sdkSolved) return;
+  // найти пустую/неверную клетку и вставить правильную
+  let target = null;
+  if (sdkSelected && !sdkGiven[sdkSelected.r][sdkSelected.c] && sdkBoard[sdkSelected.r][sdkSelected.c] !== sdkSolution[sdkSelected.r][sdkSelected.c]) {
+    target = sdkSelected;
+  } else {
+    const empties = [];
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++)
+      if (!sdkGiven[r][c] && sdkBoard[r][c] !== sdkSolution[r][c]) empties.push({ r, c });
+    if (!empties.length) return;
+    target = empties[Math.floor(Math.random() * empties.length)];
+  }
+  sdkBoard[target.r][target.c] = sdkSolution[target.r][target.c];
+  sdkSelected = target;
+  Sound.sdkPlace();
+  sdkRender();
+  sdkUpdateProgress();
+  sdkCheckSolved();
+}
+
+document.getElementById("sdkHint").addEventListener("click", sdkHint);
+document.getElementById("sdkNew").addEventListener("click", () => {
+  if (paused) return;
+  sdkInit();
+});
+
+// ================= 2248 =================
+const NUM_SIZE = 6;
+let numBoard = [], numScoreVal = 0;
+let numSelected = [];
+let numUndoStack = [];
+
+const numBoardEl = document.getElementById("numBoard");
+const numScoreEl = document.getElementById("numScore");
+const numRecordEl = document.getElementById("numRecord");
+const numRecordBox = document.getElementById("numRecordBox");
+const numUndoBtn = document.getElementById("numUndo");
+
+function numTierFor(v) {
+  if (v <= 2) return 1;
+  if (v <= 4) return 2;
+  if (v <= 8) return 3;
+  if (v <= 16) return 4;
+  if (v <= 32) return 5;
+  return 6;
+}
+function numInit() {
+  numBoard = Array.from({ length: NUM_SIZE }, () => Array(NUM_SIZE).fill(null));
+  numScoreVal = 0; numUndoStack = []; numSelected = [];
+  numScoreEl.textContent = "0";
+  numUndoBtn.disabled = true;
+  numBoardEl.innerHTML = "";
+  for (let r = 0; r < NUM_SIZE; r++) for (let c = 0; c < NUM_SIZE; c++) {
+    const el = document.createElement("div"); el.className = "ncell"; numBoardEl.appendChild(el);
+    el.dataset.r = r; el.dataset.c = c;
+    el.addEventListener("pointerdown", e => numOnCellDown(r, c, e));
+  }
+  for (let i = 0; i < 12; i++) {
+    const r = Math.floor(Math.random() * NUM_SIZE), c = Math.floor(Math.random() * NUM_SIZE);
+    if (!numBoard[r][c]) numBoard[r][c] = Math.random() < 0.5 ? 2 : 4;
+  }
+  numRender();
+}
+function numCellEl(r, c) { return numBoardEl.children[r * NUM_SIZE + c]; }
+function numRender() {
+  for (let r = 0; r < NUM_SIZE; r++) for (let c = 0; c < NUM_SIZE; c++) {
+    const el = numCellEl(r, c), v = numBoard[r][c];
+    el.className = "ncell" + (v ? " on tier-" + numTierFor(v) : "");
+    el.textContent = v ? String(v) : "";
+    if (numSelected.some(p => p.r === r && p.c === c)) el.classList.add("sel");
+  }
+  numUndoBtn.disabled = numUndoStack.length === 0;
+}
+function numAdjacent(a, b) { return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1; }
+function numOnCellDown(r, c, e) {
+  e.preventDefault();
+  if (paused || gameOver) return;
+  const v = numBoard[r][c];
+  if (!v) { numSelected = []; numRender(); return; }
+  if (!numSelected.length) { numSelected = [{r, c}]; numRender(); return; }
+  const last = numSelected[numSelected.length - 1];
+  const idx = numSelected.findIndex(p => p.r === r && p.c === c);
+  if (idx >= 0) { numSelected = numSelected.slice(0, idx + 1); numRender(); return; }
+  if (numBoard[r][c] !== numBoard[last.r][last.c] || !numAdjacent(last, {r, c})) {
+    numSelected = [{r, c}]; numRender(); return;
+  }
+  numSelected.push({r, c});
+  numRender();
+}
+function numCommit() {
+  if (numSelected.length < 2) { numSelected = []; numRender(); return; }
+  const v = numBoard[numSelected[0].r][numSelected[0].c];
+  const total = v * numSelected.length;
+  numUndoStack.push({ board: numBoard.map(row => row.slice()), score: numScoreVal });
+  if (numUndoStack.length > 20) numUndoStack.shift();
+  numSelected.forEach(p => { numBoard[p.r][p.c] = null; });
+  const target = numSelected[numSelected.length - 1];
+  numBoard[target.r][target.c] = total;
+  numScoreVal += total;
+  numScoreEl.textContent = numScoreVal;
+  numUpdateRecord();
+  Sound.numMerge();
+  numSelected = [];
+  numApplyGravity();
+  numRefillTop();
+  numRender();
+  if (!numHasMove()) numGameOver();
+}
+function numApplyGravity() {
+  for (let c = 0; c < NUM_SIZE; c++) {
+    let write = NUM_SIZE - 1;
+    for (let r = NUM_SIZE - 1; r >= 0; r--) {
+      const v = numBoard[r][c];
+      if (v !== null) {
+        if (write !== r) { numBoard[write][c] = v; numBoard[r][c] = null; }
+        write--;
+      }
+    }
+  }
+}
+function numRefillTop() {
+  for (let c = 0; c < NUM_SIZE; c++) {
+    let empties = 0;
+    for (let r = 0; r < NUM_SIZE; r++) if (numBoard[r][c] === null) empties++;
+    for (let r = empties - 1; r >= 0; r--) {
+      if (numBoard[r][c] === null) numBoard[r][c] = Math.random() < 0.55 ? 2 : 4;
+    }
+  }
+}
+function numHasMove() {
+  for (let r = 0; r < NUM_SIZE; r++) for (let c = 0; c < NUM_SIZE; c++) {
+    const v = numBoard[r][c]; if (!v) continue;
+    if (c + 1 < NUM_SIZE && numBoard[r][c + 1] === v) return true;
+    if (r + 1 < NUM_SIZE && numBoard[r + 1][c] === v) return true;
+  }
+  return false;
+}
+function numUpdateRecord() {
+  if (Records.trySet("num", numScoreVal)) {
+    numRecordEl.textContent = Records.get("num");
+    numRecordBox.classList.add("bump");
+    setTimeout(() => numRecordBox.classList.remove("bump"), 300);
+  }
+}
+function numGameOver() {
+  gameOver = true;
+  finalText.textContent = `Твой счёт: ${numScoreVal} · Рекорд: ${Records.get("num")}`;
+  overlay.classList.add("show");
+  Sound.gameOver();
+  numUpdateRecord();
+}
+document.getElementById("numUndo").addEventListener("click", () => {
+  if (paused || gameOver) return;
+  if (!numUndoStack.length) return;
+  const snap = numUndoStack.pop();
+  numBoard = snap.board.map(row => row.slice());
+  numScoreVal = snap.score;
+  numScoreEl.textContent = numScoreVal;
+  numSelected = [];
+  numRender();
+});
+document.getElementById("numNew").addEventListener("click", () => {
+  if (paused) return;
+  gameOver = false; overlay.classList.remove("show");
+  numInit();
+});
+window.addEventListener("pointerup", e => {
+  if (currentGame !== "num" || paused || gameOver) return;
+  if (e.target && e.target.closest && e.target.closest(".num-btn")) return;
+  if (numSelected.length >= 2) numCommit();
+});
+window.addEventListener("keydown", e => {
+  if (currentGame !== "num" || paused || gameOver) return;
+  if (e.key === "Enter" && numSelected.length >= 2) { e.preventDefault(); numCommit(); }
+});
+
+// ================= ПЕРЕКЛЮЧЕНИЕ ИГР / МЕНЮ =================
+const screens = {
+  block: document.getElementById("blockScreen"),
+  sdk: document.getElementById("sdkScreen"),
+  num: document.getElementById("numScreen"),
+};
+function setActiveScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove("active"));
+  screens[name].classList.add("active");
+  currentGame = name;
+}
+function startGame(name) {
+  paused = false;
+  gameOver = false;
+  overlay.classList.remove("show");
+  setActiveScreen(name);
+  if (name === "block") {
+    score = 0;
+    scoreEl.textContent = "0";
+    recordEl.textContent = Records.get("block");
+    boostLevel = 0; boostProgress = 0; turnsWithoutLines = 0;
+    activeTool = null; bombReadyAt = 0; rowReadyAt = 0; jokerReadyAt = 0;
+    updateBoostUI();
+    initBoard(); newTray(); checkTrayPlayable(); renderBoard();
+  } else if (name === "sdk") {
+    score = 0;
+    sdkRecordEl.textContent = Records.get("sdk");
+    sdkInit();
+  } else if (name === "num") {
+    score = 0;
+    numRecordEl.textContent = Records.get("num");
+    numInit();
+  }
+}
+function showMenu() {
+  paused = true;
+  document.body.classList.add("menu-open");
+  menuBest.textContent = Records.get(currentGame) || 0;
+  menuScreen.classList.remove("hidden");
+  menuNote.textContent = "";
+  btnSecret.textContent = freeCat ? "🔓 Секретка активна (Эльдар)" : "🔒 Секретка";
+}
+menuBtn.addEventListener("pointerdown", e => { e.preventDefault(); Sound.menuClick(); showMenu(); });
+window.addEventListener("keydown", e => { if (e.key === "Escape") showMenu(); });
+
+document.getElementById("btnBlock").addEventListener("click", () => { Sound.menuClick(); menuScreen.classList.add("hidden"); document.body.classList.remove("menu-open"); startGame("block"); });
+document.getElementById("btnSudoku").addEventListener("click", () => { Sound.menuClick(); menuScreen.classList.add("hidden"); document.body.classList.remove("menu-open"); startGame("sdk"); });
+document.getElementById("btn2248").addEventListener("click", () => { Sound.menuClick(); menuScreen.classList.add("hidden"); document.body.classList.remove("menu-open"); startGame("num"); });
+
+// ================= ОБЩИЙ LOOP =================
+function loop(now) {
+  if (currentGame === "block" && !paused && dragging && ghost) {
     const k = 0.22;
     smoothPos.x += (ghostPos.x - smoothPos.x) * k;
     smoothPos.y += (ghostPos.y - smoothPos.y) * k;
     updateGhost();
   }
-  const now = performance.now();
-  const bLeft = Math.max(0, Math.ceil((bombReadyAt - now) / 1000));
-  const rLeft = Math.max(0, Math.ceil((rowReadyAt - now) / 1000));
-  const jLeft = Math.max(0, Math.ceil((jokerReadyAt - now) / 1000));
-  document.getElementById("cdBomb").style.display = bLeft > 0 ? "flex" : "none";
-  document.getElementById("cdBomb").textContent = bLeft > 0 ? bLeft : "";
-  document.getElementById("cdRow").style.display = rLeft > 0 ? "flex" : "none";
-  document.getElementById("cdRow").textContent = rLeft > 0 ? rLeft : "";
-  document.getElementById("cdJoker").style.display = jLeft > 0 ? "flex" : "none";
-  document.getElementById("cdJoker").textContent = jLeft > 0 ? jLeft : "";
-  document.getElementById("toolBomb").classList.toggle("ready", bLeft === 0);
-  document.getElementById("toolRow").classList.toggle("ready", rLeft === 0);
-  document.getElementById("toolJoker").classList.toggle("ready", jLeft === 0);
-  document.getElementById("toolBomb").classList.toggle("active", activeTool === "bomb");
-  document.getElementById("toolRow").classList.toggle("active", activeTool === "row");
+  if (currentGame === "block") {
+    const t = performance.now();
+    const bLeft = Math.max(0, Math.ceil((bombReadyAt - t) / 1000));
+    const rLeft = Math.max(0, Math.ceil((rowReadyAt - t) / 1000));
+    const jLeft = Math.max(0, Math.ceil((jokerReadyAt - t) / 1000));
+    document.getElementById("cdBomb").style.display = bLeft > 0 ? "flex" : "none";
+    document.getElementById("cdBomb").textContent = bLeft > 0 ? bLeft : "";
+    document.getElementById("cdRow").style.display = rLeft > 0 ? "flex" : "none";
+    document.getElementById("cdRow").textContent = rLeft > 0 ? rLeft : "";
+    document.getElementById("cdJoker").style.display = jLeft > 0 ? "flex" : "none";
+    document.getElementById("cdJoker").textContent = jLeft > 0 ? jLeft : "";
+    document.getElementById("toolBomb").classList.toggle("ready", bLeft === 0);
+    document.getElementById("toolRow").classList.toggle("ready", rLeft === 0);
+    document.getElementById("toolJoker").classList.toggle("ready", jLeft === 0);
+    document.getElementById("toolBomb").classList.toggle("active", activeTool === "bomb");
+    document.getElementById("toolRow").classList.toggle("active", activeTool === "row");
+  }
   requestAnimationFrame(loop);
 }
 
-loadData();
-initBoard(); newTray(); checkTrayPlayable(); renderBoard(); updateBoostUI();
-showMenu();
-requestAnimationFrame(loop);
+// ================= СТАРТ =================
+(function boot() {
+  try { if (localStorage.getItem("bcc_theme") === "dark") { document.body.classList.add("dark"); themeBtn.textContent = "☀️"; } } catch {}
+  menuBest.textContent = 0;
+  showMenu();
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>

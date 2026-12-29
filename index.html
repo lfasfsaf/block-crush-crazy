@@ -22,20 +22,44 @@
     --shadow: rgba(90, 70, 50, 0.18);
   }
   body.dark {
-    --bg: #16171c;
-    --card: #22242c;
-    --card-line: #343844;
-    --grid-bg: #282b34;
-    --empty: #323640;
-    --text: #e8e6e0;
-    --muted: #949088;
-    --sand: #c6a878;
-    --sand-soft: #3a3428;
-    --green: #8cb084;
-    --pink: #be8c96;
-    --yellow: #d0b478;
-    --outline: rgba(230, 225, 210, 0.3);
-    --shadow: rgba(0, 0, 0, 0.45);
+    --bg: #16171c; --card: #22242c; --card-line: #343844;
+    --grid-bg: #282b34; --empty: #323640; --text: #e8e6e0;
+    --muted: #949088; --sand: #c6a878; --sand-soft: #3a3428;
+    --green: #8cb084; --pink: #be8c96; --yellow: #d0b478;
+    --outline: rgba(230, 225, 210, 0.3); --shadow: rgba(0, 0, 0, 0.45);
+  }
+  /* Взрыв цветов на чистое поле */
+  body.clear-flash-1 {
+    --bg: #fce4ec; --card: #fff0f5; --card-line: #f8bbd0;
+    --grid-bg: #fce4ec; --empty: #f8bbd0; --sand: #e91e63;
+    --pink: #ff4081; --yellow: #ffd54f; --green: #81c784;
+  }
+  body.clear-flash-2 {
+    --bg: #e3f2fd; --card: #e8f4fd; --card-line: #90caf9;
+    --grid-bg: #e3f2fd; --empty: #bbdefb; --sand: #1976d2;
+    --pink: #42a5f5; --yellow: #ffb300; --green: #66bb6a;
+  }
+  body.clear-flash-3 {
+    --bg: #e8f5e9; --card: #f1f8e9; --card-line: #a5d6a7;
+    --grid-bg: #e8f5e9; --empty: #c8e6c9; --sand: #388e3c;
+    --pink: #66bb6a; --yellow: #fdd835; --green: #43a047;
+  }
+  body.clear-flash-4 {
+    --bg: #fff8e1; --card: #fffde7; --card-line: #ffe082;
+    --grid-bg: #fff8e1; --empty: #ffecb3; --sand: #f57c00;
+    --pink: #ffb74d; --yellow: #ffca28; --green: #9ccc65;
+  }
+  body.clear-flash-5 {
+    --bg: #ede7f6; --card: #f3e5f5; --card-line: #ce93d8;
+    --grid-bg: #ede7f6; --empty: #d1c4e9; --sand: #7b1fa2;
+    --pink: #ab47bc; --yellow: #ffd54f; --green: #81c784;
+  }
+  body.secret67 {
+    background: #8a8a8a !important; --bg: #8a8a8a; --card: #a5a5a5;
+    --card-line: #6f6f6f; --grid-bg: #7c7c7c; --empty: #6f6f6f;
+    --text: #101010; --muted: #2c2c2c; --sand: #f0d080;
+    --sand-soft: #9a9a8a; --green: #b8e0a8; --pink: #f0a8b8;
+    --yellow: #f5d878; --outline: rgba(0,0,0,0.55); --shadow: rgba(0,0,0,0.35);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -43,22 +67,21 @@
     background: radial-gradient(circle at 30% 20%, var(--card), var(--bg) 55%, var(--bg));
     color: var(--text);
     font-family: "Segoe UI", -apple-system, Roboto, sans-serif;
-    overflow: hidden;
-    user-select: none;
+    overflow: hidden; user-select: none;
+    transition: background .4s ease;
   }
   #app { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; gap: 8px; position: relative; z-index: 2; }
   .credit { position: fixed; top: 8px; left: 10px; font-size: 10px; color: var(--muted); z-index: 60; pointer-events: none; }
   .top-btns { position: fixed; top: 8px; right: 10px; display: flex; gap: 8px; z-index: 60; }
-  .round-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--card-line); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; box-shadow: 0 6px 18px var(--shadow); }
+  .round-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--card-line); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; box-shadow: 0 6px 18px var(--shadow); transition: background .3s, border-color .3s; }
   .round-btn:active { transform: scale(0.92); }
-
   .top { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
   .brand svg { width: 26px; height: 26px; }
   .brand .crush { color: var(--sand); }
   .brand .crazy { color: var(--pink); }
   .score-row { display: flex; align-items: stretch; gap: 10px; }
-  .score-box, .record-box { background: var(--card); border: 1px solid var(--card-line); border-radius: 18px; padding: 7px 20px; text-align: center; box-shadow: 0 6px 18px var(--shadow); transition: box-shadow .2s, transform .15s; }
+  .score-box, .record-box { background: var(--card); border: 1px solid var(--card-line); border-radius: 18px; padding: 7px 20px; text-align: center; box-shadow: 0 6px 18px var(--shadow); transition: box-shadow .2s, transform .15s, background .3s; }
   .score-box { min-width: 140px; }
   .record-box { min-width: 110px; background: linear-gradient(160deg, var(--card), var(--sand-soft)); border-color: var(--sand); }
   .record-box.bump { box-shadow: 0 0 0 2px var(--sand), 0 0 22px rgba(201,168,124,0.45); transform: translateY(-2px); }
@@ -72,7 +95,7 @@
   .boost-mult { font-size: 13px; font-weight: 900; color: var(--sand); min-width: 40px; text-align: right; }
   .boost-wrap.max .boost-fill { background: linear-gradient(90deg, var(--yellow), var(--sand)); }
   .tools { width: 100%; max-width: 440px; display: flex; justify-content: space-between; gap: 8px; position: relative; }
-  .tool { flex: 1; position: relative; background: var(--card); border: 1px solid var(--card-line); border-radius: 14px; padding: 8px 6px 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; box-shadow: 0 6px 18px var(--shadow); transition: transform .12s, border-color .15s; overflow: visible; }
+  .tool { flex: 1; position: relative; background: var(--card); border: 1px solid var(--card-line); border-radius: 14px; padding: 8px 6px 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; box-shadow: 0 6px 18px var(--shadow); transition: transform .12s, border-color .15s, background .3s; overflow: visible; }
   .tool:active { transform: scale(0.96); }
   .tool .ico { font-size: 20px; line-height: 1; }
   .tool .name { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
@@ -82,10 +105,10 @@
   .tool.active { border-color: var(--sand); box-shadow: 0 0 0 2px var(--sand-soft), 0 6px 18px var(--shadow); }
   .tool-tip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); background: var(--card); color: var(--text); border: 1px solid var(--card-line); border-radius: 10px; padding: 6px 10px; font-size: 11px; line-height: 1.35; box-shadow: 0 6px 18px var(--shadow); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 70; }
   .tool:hover .tool-tip, .tool.show-tip .tool-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .board-wrap { position: relative; width: min(92vw, 440px); aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--card-line); border-radius: 22px; padding: 10px; box-shadow: 0 10px 30px var(--shadow); transition: box-shadow .2s; z-index: 3; }
+  .board-wrap { position: relative; width: min(92vw, 440px); aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--card-line); border-radius: 22px; padding: 10px; box-shadow: 0 10px 30px var(--shadow); transition: box-shadow .2s, background .3s, border-color .3s; z-index: 3; }
   .board-wrap.flash { box-shadow: 0 0 0 2px var(--sand), 0 0 30px rgba(201,168,124,0.35); }
   .board-wrap.clear-flash { box-shadow: 0 0 0 2px var(--green), 0 0 40px rgba(168,195,160,0.5); }
-  .board { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 4px; background: var(--grid-bg); border-radius: 14px; padding: 4px; overflow: hidden; }
+  .board { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 4px; background: var(--grid-bg); border-radius: 14px; padding: 4px; overflow: hidden; transition: background .3s; }
   .cell { border-radius: 12px; background: var(--empty); transition: background .08s, transform .08s; }
   .cell.filled { background: var(--c, #c9a87c); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12), inset 0 2px 0 rgba(255,255,255,0.35), 0 2px 4px var(--shadow); outline: 1px solid var(--outline); }
   .cell.clearing { animation: pop .26s ease forwards; }
@@ -142,58 +165,14 @@
   .secret-box { background: var(--card); border: 1px solid var(--card-line); border-radius: 20px; padding: 22px; text-align: center; box-shadow: 0 10px 30px var(--shadow); }
   .secret-box input { width: 160px; padding: 8px; font-size: 20px; text-align: center; border-radius: 10px; border: 1px solid var(--card-line); background: var(--grid-bg); color: var(--text); outline: none; letter-spacing: 4px; }
   .secret-box button { margin: 10px 4px 0; padding: 7px 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; }
-
-  /* --- секретный фон 67 --- */
-  body.secret67 {
-    background: #8a8a8a !important;
-    --bg: #8a8a8a;
-    --card: #a5a5a5;
-    --card-line: #6f6f6f;
-    --grid-bg: #7c7c7c;
-    --empty: #6f6f6f;
-    --text: #101010;
-    --muted: #2c2c2c;
-    --sand: #f0d080;
-    --sand-soft: #9a9a8a;
-    --green: #b8e0a8;
-    --pink: #f0a8b8;
-    --yellow: #f5d878;
-    --outline: rgba(0, 0, 0, 0.55);
-    --shadow: rgba(0, 0, 0, 0.35);
-  }
-  body.secret67 .cell.filled {
-    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.45), 0 0 0 2px #ffffff, 0 4px 8px rgba(0,0,0,0.3);
-    outline: 2px solid rgba(0,0,0,0.5);
-  }
-  body.secret67 .pcell.on {
-    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.45), 0 0 0 2px #ffffff;
-    outline: 2px solid rgba(0,0,0,0.5);
-  }
-  body.secret67 .ghost .gcell.on {
-    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.45), 0 0 0 2px #ffffff;
-    outline: 2px solid rgba(0,0,0,0.5);
-  }
-  #secretBg {
-    position: fixed; inset: 0; z-index: 1; pointer-events: none;
-    display: none; overflow: hidden;
-  }
+  #secretBg { position: fixed; inset: 0; z-index: 1; pointer-events: none; display: none; overflow: hidden; }
   body.secret67 #secretBg { display: block; }
-  .secret-line {
-    position: absolute;
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.35);
-    text-shadow: 0 0 10px rgba(0,0,0,0.18);
-    white-space: nowrap;
-    letter-spacing: 4px;
-    user-select: none;
-  }
+  .secret-line { position: absolute; font-weight: 900; color: rgba(255, 255, 255, 0.35); text-shadow: 0 0 10px rgba(0,0,0,0.18); white-space: nowrap; letter-spacing: 4px; user-select: none; }
 </style>
 </head>
 <body>
 <div id="secretBg" aria-hidden="true"></div>
-
 <div class="credit">Игра сделана Vex</div>
-
 <div class="top-btns">
   <button class="round-btn" id="secretBtn" title="Секрет">🔒</button>
   <button class="round-btn" id="soundBtn" title="Звук">🔊</button>
@@ -221,33 +200,23 @@
       <span class="boost-mult" id="boostMult">x1</span>
     </div>
   </div>
-
   <div class="tools">
     <div class="tool" id="toolBomb"><span class="ico">💣</span><span class="name">Бомба</span><div class="cd" id="cdBomb">15</div><div class="tool-tip">Бомба: взрывает 3×3. КД 15 с.</div></div>
     <div class="tool" id="toolRow"><span class="ico">🚗</span><span class="name">Машина</span><div class="cd" id="cdRow">30</div><div class="tool-tip">Машина: ломает ряд. КД 30 с.</div></div>
     <div class="tool" id="toolJoker"><span class="ico">🃏</span><span class="name">Джокер</span><div class="cd" id="cdJoker">0</div><div class="tool-tip">Джокер: новые фигуры. КД 20 с.</div></div>
   </div>
-
   <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
   <div class="tray" id="tray"></div>
 </div>
 
 <div class="overlay" id="overlay">
-  <div class="modal">
-    <h2>Игра окончена</h2>
-    <p id="finalText">Твой счёт: 0</p>
-    <button onclick="restart()">Ещё раз</button>
-  </div>
+  <div class="modal"><h2>Игра окончена</h2><p id="finalText">Твой счёт: 0</p><button onclick="restart()">Ещё раз</button></div>
 </div>
-
 <div class="secret-modal" id="secretModal">
   <div class="secret-box">
     <div style="margin-bottom:10px;font-weight:800;">Секретный код</div>
     <input id="secretInput" maxlength="4" inputmode="numeric" autocomplete="off">
-    <div>
-      <button id="secretOk">ОК</button>
-      <button id="secretCancel">Отмена</button>
-    </div>
+    <div><button id="secretOk">ОК</button><button id="secretCancel">Отмена</button></div>
   </div>
 </div>
 
@@ -276,38 +245,24 @@
 const Sound = (() => {
   let ctx = null, enabled = true;
   try { enabled = localStorage.getItem("bcc_sound") !== "off"; } catch {}
-  function ensure() {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === "suspended") ctx.resume();
-  }
+  function ensure() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); }
   function tone(freq, dur, type = "sine", vol = 0.12, delay = 0, slideTo = null) {
-    if (!enabled) return;
-    ensure();
-    const t0 = ctx.currentTime + delay;
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
+    if (!enabled) return; ensure();
+    const t0 = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t0);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-    gain.gain.setValueAtTime(vol, t0);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t0); osc.stop(t0 + dur + 0.02);
+    gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(ctx.destination); osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
   function noise(dur, vol = 0.1, delay = 0, filterFreq = 1200) {
-    if (!enabled) return;
-    ensure();
-    const t0 = ctx.currentTime + delay;
-    const bufferSize = ctx.sampleRate * dur;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    if (!enabled) return; ensure();
+    const t0 = ctx.currentTime + delay, bs = ctx.sampleRate * dur;
+    const buffer = ctx.createBuffer(1, bs, ctx.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < bs; i++) data[i] = Math.random() * 2 - 1;
     const src = ctx.createBufferSource(); src.buffer = buffer;
     const filt = ctx.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = filterFreq;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(vol, t0);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(filt).connect(gain).connect(ctx.destination);
-    src.start(t0);
+    const gain = ctx.createGain(); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt).connect(gain).connect(ctx.destination); src.start(t0);
   }
   return {
     setEnabled(v) { enabled = v; try { localStorage.setItem("bcc_sound", v ? "on" : "off"); } catch {} },
@@ -323,7 +278,6 @@ const Sound = (() => {
     secret() { [660, 880, 1100, 1320].forEach((n, i) => tone(n, 0.12, "triangle", 0.1, i * 0.1)); }
   };
 })();
-
 const soundBtn = document.getElementById("soundBtn");
 function syncSoundBtn() { soundBtn.textContent = Sound.isEnabled() ? "🔊" : "🔇"; }
 syncSoundBtn();
@@ -335,7 +289,6 @@ const BASE_COLORS = ["#e05a5a", "#5abf6a", "#5a8fe0", "#e0b84a", "#b07ae0", "#e0
 let BLOCK_COLORS = BASE_COLORS.slice();
 const RECORD_KEY = "block_crush_crazy_record_v3";
 const THEME_KEY = "bcc_theme";
-
 const SHAPES = [
   [[1]], [[1,1]], [[1,1,1]], [[1,1,1,1]],
   [[1],[1]], [[1],[1],[1]], [[1],[1],[1],[1]],
@@ -393,14 +346,11 @@ function initBoard() {
   board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
   boardEl.innerHTML = "";
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-    const el = document.createElement("div");
-    el.className = "cell";
-    boardEl.appendChild(el);
+    const el = document.createElement("div"); el.className = "cell"; boardEl.appendChild(el);
   }
 }
 function cellEl(r, c) { return boardEl.children[r * SIZE + c]; }
 function randomColor() { return BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)]; }
-
 function canPlace(shape, sr, sc) {
   const sh = shape.length, sw = shape[0].length;
   if (sr < 0 || sc < 0 || sr + sh > SIZE || sc + sw > SIZE) return false;
@@ -414,20 +364,15 @@ function anyPlace(shape) {
       if (canPlace(shape, r, c)) return true;
   return false;
 }
-function hasAnyMove() {
-  for (const p of tray) if (!p.used && anyPlace(p.shape)) return true;
-  return false;
-}
+function hasAnyMove() { for (const p of tray) if (!p.used && anyPlace(p.shape)) return true; return false; }
 function findHelpingShape() {
   const cands = [];
   for (let r = 0; r < SIZE; r++) {
-    const empty = [];
-    for (let c = 0; c < SIZE; c++) if (board[r][c] === null) empty.push(c);
+    const empty = []; for (let c = 0; c < SIZE; c++) if (board[r][c] === null) empty.push(c);
     if (empty.length === 1 || empty.length === 2) cands.push({type: "row", idx: r, empty});
   }
   for (let c = 0; c < SIZE; c++) {
-    const empty = [];
-    for (let r = 0; r < SIZE; r++) if (board[r][c] === null) empty.push(r);
+    const empty = []; for (let r = 0; r < SIZE; r++) if (board[r][c] === null) empty.push(r);
     if (empty.length === 1 || empty.length === 2) cands.push({type: "col", idx: c, empty});
   }
   if (!cands.length) return null;
@@ -441,13 +386,8 @@ function findHelpingShape() {
       if (!ok) continue;
       let covered = 0;
       for (const e of pick.empty) {
-        if (pick.type === "row") {
-          const rr = pick.idx - sr, cc = e - sc;
-          if (rr >= 0 && cc >= 0 && rr < sh && cc < sw && shape[rr][cc]) covered++;
-        } else {
-          const rr = e - sr, cc = pick.idx - sc;
-          if (rr >= 0 && cc >= 0 && rr < sh && cc < sw && shape[rr][cc]) covered++;
-        }
+        if (pick.type === "row") { const rr = pick.idx - sr, cc = e - sc; if (rr >= 0 && cc >= 0 && rr < sh && cc < sw && shape[rr][cc]) covered++; }
+        else { const rr = e - sr, cc = pick.idx - sc; if (rr >= 0 && cc >= 0 && rr < sh && cc < sw && shape[rr][cc]) covered++; }
       }
       if (covered === pick.empty.length) return shape;
     }
@@ -455,10 +395,7 @@ function findHelpingShape() {
   return null;
 }
 function pickShape() {
-  if (Math.random() < 0.45) {
-    const fit = findHelpingShape();
-    if (fit && anyPlace(fit)) return fit;
-  }
+  if (Math.random() < 0.45) { const fit = findHelpingShape(); if (fit && anyPlace(fit)) return fit; }
   const valid = SHAPES.filter(s => anyPlace(s));
   if (valid.length && Math.random() < 0.85) return valid[Math.floor(Math.random() * valid.length)];
   return SHAPES[Math.floor(Math.random() * SHAPES.length)];
@@ -469,22 +406,18 @@ function newTray() {
   renderTray();
 }
 function checkTrayPlayable() {
-  for (const p of tray) {
-    if (!p.used && !anyPlace(p.shape)) {
-      const valid = SHAPES.filter(s => anyPlace(s));
-      if (valid.length) p.shape = valid[Math.floor(Math.random() * valid.length)];
-    }
+  for (const p of tray) if (!p.used && !anyPlace(p.shape)) {
+    const valid = SHAPES.filter(s => anyPlace(s));
+    if (valid.length) p.shape = valid[Math.floor(Math.random() * valid.length)];
   }
 }
 function renderTray() {
   trayEl.innerHTML = "";
   tray.forEach((piece, idx) => {
-    const slot = document.createElement("div");
-    slot.className = "piece-slot";
+    const slot = document.createElement("div"); slot.className = "piece-slot";
     if (piece.used) { slot.style.visibility = "hidden"; }
     else {
-      const grid = document.createElement("div");
-      grid.className = "piece";
+      const grid = document.createElement("div"); grid.className = "piece";
       const rows = piece.shape.length, cols = piece.shape[0].length;
       grid.style.gridTemplateColumns = `repeat(${cols}, 17px)`;
       grid.style.gridTemplateRows = `repeat(${rows}, 17px)`;
@@ -502,8 +435,7 @@ function renderTray() {
 }
 function renderBoard() {
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-    const el = cellEl(r, c);
-    const v = board[r][c];
+    const el = cellEl(r, c), v = board[r][c];
     el.className = "cell" + (v ? " filled" : "");
     if (v) el.style.setProperty("--c", v); else el.style.removeProperty("--c");
   }
@@ -515,8 +447,7 @@ function updateBoostUI() {
   boostWrap.classList.toggle("max", boostLevel >= 4);
 }
 function registerLines(lines) {
-  turnsWithoutLines = 0;
-  boostProgress += lines;
+  turnsWithoutLines = 0; boostProgress += lines;
   while (boostProgress >= 5) { boostProgress -= 5; if (boostLevel < 4) boostLevel++; }
   updateBoostUI();
 }
@@ -527,38 +458,30 @@ function registerTurn() {
 }
 function updateRecordLive() {
   if (score > record) {
-    record = score;
-    recordEl.textContent = record;
+    record = score; recordEl.textContent = record;
     try { localStorage.setItem(RECORD_KEY, String(record)); } catch {}
-    recordBox.classList.add("bump");
-    setTimeout(() => recordBox.classList.remove("bump"), 300);
+    recordBox.classList.add("bump"); setTimeout(() => recordBox.classList.remove("bump"), 300);
   }
 }
 function addScore(pts) { score += pts; scoreEl.textContent = score; updateRecordLive(); }
-
 function spawnParticles(x, y, color, count = 6, spread = 40, life = 600) {
   for (let i = 0; i < count; i++) {
-    const p = document.createElement("div");
-    p.className = "particle";
-    p.style.background = color;
-    p.style.left = x + "px"; p.style.top = y + "px";
+    const p = document.createElement("div"); p.className = "particle";
+    p.style.background = color; p.style.left = x + "px"; p.style.top = y + "px";
     const ang = Math.random() * Math.PI * 2, dist = spread * (0.4 + Math.random());
     p.style.setProperty("--dx", Math.cos(ang) * dist + "px");
     p.style.setProperty("--dy", Math.sin(ang) * dist + "px");
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), life);
+    document.body.appendChild(p); setTimeout(() => p.remove(), life);
   }
 }
 function spawnPopWord(lines, x, y) {
   const arr = WORDS[Math.min(4, lines)] || WORDS[1];
-  const el = document.createElement("div");
-  el.className = "pop-word";
+  const el = document.createElement("div"); el.className = "pop-word";
   el.textContent = arr[Math.floor(Math.random() * arr.length)];
   el.style.left = x + "px"; el.style.top = y + "px";
   el.style.fontSize = (20 + lines * 6) + "px";
   el.style.color = lines >= 3 ? "var(--pink)" : lines === 2 ? "var(--sand)" : "var(--green)";
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 850);
+  document.body.appendChild(el); setTimeout(() => el.remove(), 850);
 }
 
 function checkLines() {
@@ -566,29 +489,21 @@ function checkLines() {
   for (let r = 0; r < SIZE; r++) if (board[r].every(v => v !== null)) fullRows.push(r);
   for (let c = 0; c < SIZE; c++) if (board.every(row => row[c] !== null)) fullCols.push(c);
   if (!fullRows.length && !fullCols.length) { registerTurn(); return; }
-
   const lines = fullRows.length + fullCols.length;
-  registerLines(lines);
-  Sound.lineBreak();
-
+  registerLines(lines); Sound.lineBreak();
   const cells = new Set();
   fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) cells.add(r * SIZE + c); });
   fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) cells.add(r * SIZE + c); });
-
   let sx = 0, sy = 0, cnt = 0;
   cells.forEach(i => {
-    const r = Math.floor(i / SIZE), c = i % SIZE;
-    const el = cellEl(r, c);
-    const rect = el.getBoundingClientRect();
+    const r = Math.floor(i / SIZE), c = i % SIZE, el = cellEl(r, c), rect = el.getBoundingClientRect();
     el.classList.add("clearing");
     spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, board[r][c] || "#cdaa78", 3);
     sx += rect.left + rect.width / 2; sy += rect.top + rect.height / 2; cnt++;
   });
   spawnPopWord(lines, sx / cnt, sy / cnt);
-  boardWrap.classList.add("flash");
-  setTimeout(() => boardWrap.classList.remove("flash"), 240);
+  boardWrap.classList.add("flash"); setTimeout(() => boardWrap.classList.remove("flash"), 240);
   addScore(Math.round(cells.size * 10 * (1 + boostLevel)));
-
   setTimeout(() => {
     fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) board[r][c] = null; });
     fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) board[r][c] = null; });
@@ -600,14 +515,32 @@ function checkLines() {
   }, 280);
 }
 
+// ===== Взрыв цветов на чистое поле =====
+let clearFlashTimer = null;
+function clearFlashTheme() {
+  const themes = [1, 2, 3, 4, 5];
+  const old = document.body.classList.contains("secret67") ? "secret67" : null;
+  if (clearFlashTimer) clearTimeout(clearFlashTimer);
+  document.body.classList.remove("clear-flash-1", "clear-flash-2", "clear-flash-3", "clear-flash-4", "clear-flash-5");
+  const pick = themes[Math.floor(Math.random() * themes.length)];
+  document.body.classList.add("clear-flash-" + pick);
+  clearFlashTimer = setTimeout(() => {
+    document.body.classList.remove("clear-flash-" + pick);
+  }, 1500);
+}
+
 function fullClearEffect() {
   const fs = document.getElementById("flashScreen");
   fs.classList.add("show"); setTimeout(() => fs.classList.remove("show"), 180);
   boardWrap.classList.add("clear-flash"); setTimeout(() => boardWrap.classList.remove("clear-flash"), 500);
-  for (let i = 0; i < 60; i++) spawnParticles(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.7, randomColor(), 1, 80, 700);
+  for (let i = 0; i < 60; i++) {
+    spawnParticles(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.7,
+                   BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)], 1, 90, 800);
+  }
   const bt = document.getElementById("bigText");
   bt.textContent = "ЧИСТОЕ ПОЛЕ! +100"; bt.classList.add("show");
   setTimeout(() => bt.classList.remove("show"), 1200);
+  clearFlashTheme();
   registerLines(5);
   addScore(Math.round(100 * (1 + boostLevel)));
 }
@@ -618,51 +551,33 @@ function endGame() {
   overlay.classList.add("show");
   Sound.gameOver();
 }
-
 function restart() {
-  gameOver = false;
-  score = 0; boostLevel = 0; boostProgress = 0; turnsWithoutLines = 0;
+  gameOver = false; score = 0; boostLevel = 0; boostProgress = 0; turnsWithoutLines = 0;
   activeTool = null; bombReadyAt = 0; rowReadyAt = 0; jokerReadyAt = 0;
-  scoreEl.textContent = "0";
-  updateBoostUI();
-  overlay.classList.remove("show");
-  initBoard();
-  newTray();
-  checkTrayPlayable();
-  renderBoard();
+  scoreEl.textContent = "0"; updateBoostUI(); overlay.classList.remove("show");
+  initBoard(); newTray(); checkTrayPlayable(); renderBoard();
 }
-
 function useBomb() { if (performance.now() < bombReadyAt) return; activeTool = activeTool === "bomb" ? null : "bomb"; if (activeTool) Sound.joker(); }
 function useRow() { if (performance.now() < rowReadyAt) return; activeTool = activeTool === "row" ? null : "row"; if (activeTool) Sound.joker(); }
 function useJoker() {
   if (performance.now() < jokerReadyAt) return;
   jokerReadyAt = performance.now() + 20000;
   for (const p of tray) if (!p.used) { p.shape = pickShape(); p.color = randomColor(); }
-  renderTray();
-  Sound.joker();
+  renderTray(); Sound.joker();
 }
-
 function applyBomb(r, c) {
   if (gameOver || performance.now() < bombReadyAt) return;
-  const cells = [];
-  let hit = false;
+  const cells = []; let hit = false;
   for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
     const br = r + dr, bc = c + dc;
-    if (br >= 0 && br < SIZE && bc >= 0 && bc < SIZE) {
-      cells.push([br, bc]);
-      if (board[br][bc]) hit = true;
-    }
+    if (br >= 0 && br < SIZE && bc >= 0 && bc < SIZE) { cells.push([br, bc]); if (board[br][bc]) hit = true; }
   }
   if (!hit) return;
   Sound.bomb();
-  const centerEl = cellEl(Math.max(0, Math.min(SIZE - 1, r)), Math.max(0, Math.min(SIZE - 1, c)));
-  const rect = centerEl.getBoundingClientRect();
-  const ring = document.createElement("div");
-  ring.className = "explosion-ring";
-  ring.style.left = (rect.left + rect.width / 2) + "px";
-  ring.style.top = (rect.top + rect.height / 2) + "px";
-  ring.style.width = ring.style.height = "120px";
-  document.body.appendChild(ring);
+  const rect = cellEl(Math.max(0, Math.min(SIZE - 1, r)), Math.max(0, Math.min(SIZE - 1, c))).getBoundingClientRect();
+  const ring = document.createElement("div"); ring.className = "explosion-ring";
+  ring.style.left = (rect.left + rect.width / 2) + "px"; ring.style.top = (rect.top + rect.height / 2) + "px";
+  ring.style.width = ring.style.height = "120px"; document.body.appendChild(ring);
   setTimeout(() => ring.remove(), 520);
   let broken = 0;
   cells.forEach(([br, bc]) => {
@@ -674,75 +589,54 @@ function applyBomb(r, c) {
     }
   });
   addScore(broken * 10 * (1 + boostLevel));
-  bombReadyAt = performance.now() + 15000;
-  activeTool = null;
+  bombReadyAt = performance.now() + 15000; activeTool = null;
   cells.forEach(([br, bc]) => board[br][bc] = null);
-  renderBoard();
-  checkLines();
+  renderBoard(); checkLines();
 }
-
 function applyRow(r) {
   if (gameOver || performance.now() < rowReadyAt) return;
   if (!board[r].some(v => v)) return;
   Sound.rowCar();
-  const first = cellEl(r, 0).getBoundingClientRect();
-  const last = cellEl(r, SIZE - 1).getBoundingClientRect();
-  const car = document.createElement("div");
-  car.className = "car-sprite";
-  car.textContent = "🚗";
+  const first = cellEl(r, 0).getBoundingClientRect(), last = cellEl(r, SIZE - 1).getBoundingClientRect();
+  const car = document.createElement("div"); car.className = "car-sprite"; car.textContent = "🚗";
   car.style.top = (first.top + first.height / 2) + "px";
   car.style.setProperty("--from", (first.left - 30) + "px");
   car.style.setProperty("--to", (last.right + 30) + "px");
-  document.body.appendChild(car);
-  setTimeout(() => car.remove(), 600);
+  document.body.appendChild(car); setTimeout(() => car.remove(), 600);
   let broken = 0;
-  for (let c = 0; c < SIZE; c++) {
-    if (board[r][c]) {
-      broken++;
-      const er = cellEl(r, c).getBoundingClientRect();
-      spawnParticles(er.left + er.width / 2, er.top + er.height / 2, board[r][c], 3);
-      clearingAdd(r, c);
-    }
+  for (let c = 0; c < SIZE; c++) if (board[r][c]) {
+    broken++; const er = cellEl(r, c).getBoundingClientRect();
+    spawnParticles(er.left + er.width / 2, er.top + er.height / 2, board[r][c], 3);
+    clearingAdd(r, c);
   }
   addScore(broken * 10 * (1 + boostLevel));
-  rowReadyAt = performance.now() + 30000;
-  activeTool = null;
+  rowReadyAt = performance.now() + 30000; activeTool = null;
   for (let c = 0; c < SIZE; c++) board[r][c] = null;
-  renderBoard();
-  checkLines();
+  renderBoard(); checkLines();
 }
-
 function clearingAdd(r, c) {
   const el = cellEl(r, c);
   el.classList.add("clearing");
   setTimeout(() => el.classList.remove("clearing"), 280);
 }
-
 function startDrag(e, idx) {
   if (gameOver || activeTool) return;
-  const piece = tray[idx];
-  if (!piece || piece.used) return;
-  e.preventDefault();
-  trayEl.children[idx].classList.add("dragging");
-  const shape = piece.shape;
-  const rect = e.currentTarget.getBoundingClientRect();
+  const piece = tray[idx]; if (!piece || piece.used) return;
+  e.preventDefault(); trayEl.children[idx].classList.add("dragging");
+  const shape = piece.shape, rect = e.currentTarget.getBoundingClientRect();
   const gr = Math.max(0, Math.min(shape.length - 1, Math.floor((e.clientY - rect.top) / 20)));
   const gc = Math.max(0, Math.min(shape[0].length - 1, Math.floor((e.clientX - rect.left) / 20)));
   dragging = { piece, idx, grabRow: gr, grabCol: gc };
   const cellSize = Math.min(boardEl.clientWidth / SIZE, 48);
-  ghost = document.createElement("div");
-  ghost.className = "ghost";
+  ghost = document.createElement("div"); ghost.className = "ghost";
   ghost.style.gridTemplateColumns = `repeat(${shape[0].length}, ${cellSize - 4}px)`;
   ghost.style.gridTemplateRows = `repeat(${shape.length}, ${cellSize - 4}px)`;
   shape.forEach(row => row.forEach(v => {
-    const d = document.createElement("div");
-    d.className = "gcell " + (v ? "on" : "off");
-    if (v) d.style.setProperty("--c", piece.color);
-    ghost.appendChild(d);
+    const d = document.createElement("div"); d.className = "gcell " + (v ? "on" : "off");
+    if (v) d.style.setProperty("--c", piece.color); ghost.appendChild(d);
   }));
   document.body.appendChild(ghost);
-  ghostPos = {x: e.clientX, y: e.clientY};
-  smoothPos = {x: e.clientX, y: e.clientY};
+  ghostPos = {x: e.clientX, y: e.clientY}; smoothPos = {x: e.clientX, y: e.clientY};
   updateGhost();
   window.addEventListener("pointermove", onGlobalMove, { passive: false });
   window.addEventListener("pointerup", onGlobalUp);
@@ -756,24 +650,20 @@ function updateGhost() {
 }
 function onGlobalMove(e) { if (!dragging) return; e.preventDefault(); ghostPos = {x: e.clientX, y: e.clientY}; }
 function getPlacement(clientX, clientY) {
-  const rect = boardEl.getBoundingClientRect();
-  const cellW = rect.width / SIZE, cellH = rect.height / SIZE;
+  const rect = boardEl.getBoundingClientRect(), cellW = rect.width / SIZE, cellH = rect.height / SIZE;
   return { row: Math.floor((clientY - rect.top) / cellH), col: Math.floor((clientX - rect.left) / cellW), rect };
 }
 function onGlobalUp(e) {
   if (!dragging) return;
-  const { piece, idx } = dragging;
-  const shape = piece.shape;
+  const { piece, idx } = dragging, shape = piece.shape;
   const {row, col, rect} = getPlacement(e.clientX, e.clientY);
   const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
   if (inside) {
-    const sr = row - dragging.grabRow;
-    const sc = col - dragging.grabCol;
+    const sr = row - dragging.grabRow, sc = col - dragging.grabCol;
     if (canPlace(shape, sr, sc)) {
       for (let r = 0; r < shape.length; r++) for (let c = 0; c < shape[0].length; c++)
         if (shape[r][c]) board[sr + r][sc + c] = piece.color;
-      piece.used = true;
-      renderBoard();
+      piece.used = true; renderBoard();
       shape.forEach((rowArr, r) => rowArr.forEach((v, c) => {
         if (v) {
           const er = cellEl(sr + r, sc + c).getBoundingClientRect();
@@ -784,54 +674,44 @@ function onGlobalUp(e) {
       addScore(shape.flat().filter(v => v).length * 2 * (1 + boostLevel));
       checkLines();
       if (tray.every(p => p.used)) newTray();
-      checkTrayPlayable();
-      renderTray();
+      checkTrayPlayable(); renderTray();
       if (!hasAnyMove()) endGame();
     }
   }
   if (ghost) { ghost.remove(); ghost = null; }
-  const slot = trayEl.children[idx];
-  if (slot) slot.classList.remove("dragging");
+  const slot = trayEl.children[idx]; if (slot) slot.classList.remove("dragging");
   window.removeEventListener("pointermove", onGlobalMove);
   window.removeEventListener("pointerup", onGlobalUp);
   window.removeEventListener("pointercancel", onGlobalUp);
   dragging = null;
 }
-
 function feedCat() {
   if (gameOver) return;
   if (score < 500) { catHint.textContent = "Нужно 500 очков"; catHint.classList.add("show"); setTimeout(() => catHint.classList.remove("show"), 1400); return; }
   if (score < 67) { catHint.textContent = "Нужно 67 очков"; catHint.classList.add("show"); setTimeout(() => catHint.classList.remove("show"), 1400); return; }
-  addScore(-67);
-  Sound.feedCat();
-  catEl.classList.add("dancing");
-  catHint.textContent = "Танец! −67";
-  catHint.classList.add("show");
-  setTimeout(() => catHint.classList.remove("show"), 1400);
+  addScore(-67); Sound.feedCat();
+  catEl.classList.add("dancing"); catHint.textContent = "Танец! −67";
+  catHint.classList.add("show"); setTimeout(() => catHint.classList.remove("show"), 1400);
   setTimeout(() => catEl.classList.remove("dancing"), 2600);
   Sound.catDance();
   const r = catEl.getBoundingClientRect();
   spawnParticles(r.left + r.width / 2, r.top + 10, "#d5a4ae", 5);
 }
 catEl.addEventListener("pointerdown", e => { e.preventDefault(); feedCat(); });
-
 themeBtn.addEventListener("pointerdown", e => {
-  e.preventDefault();
-  document.body.classList.toggle("dark");
+  e.preventDefault(); document.body.classList.toggle("dark");
   const dark = document.body.classList.contains("dark");
   themeBtn.textContent = dark ? "☀️" : "🌙";
   try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
 });
 
-// --- секретный фон 67 ---
+// ===== секретный фон 67 =====
 const SECRET_TEXT = "67 ЛЕХА ЭЛЬДАР СЕРЕГА 67";
 function buildSecretBg() {
   secretBg.innerHTML = "";
-  const w = window.innerWidth, h = window.innerHeight;
-  const rows = Math.ceil(h / 90) + 1;
+  const h = window.innerHeight, rows = Math.ceil(h / 90) + 1;
   for (let i = 0; i < rows; i++) {
-    const line = document.createElement("div");
-    line.className = "secret-line";
+    const line = document.createElement("div"); line.className = "secret-line";
     line.textContent = SECRET_TEXT + "   " + SECRET_TEXT;
     const size = 28 + (i % 3) * 12;
     line.style.fontSize = size + "px";
@@ -842,71 +722,41 @@ function buildSecretBg() {
     secretBg.appendChild(line);
   }
 }
-function enableSecret67() {
-  buildSecretBg();
-  document.body.classList.add("secret67");
-  Sound.secret();
-}
+function enableSecret67() { buildSecretBg(); document.body.classList.add("secret67"); Sound.secret(); }
 function disableSecrets() {
   document.body.classList.remove("secret67", "secret6767");
   secretBg.innerHTML = "";
   BLOCK_COLORS = BASE_COLORS.slice();
 }
-
-function openSecret() {
-  secretInput.value = "";
-  secretModal.classList.add("show");
-  setTimeout(() => secretInput.focus(), 50);
-}
+function openSecret() { secretInput.value = ""; secretModal.classList.add("show"); setTimeout(() => secretInput.focus(), 50); }
 function closeSecret() { secretModal.classList.remove("show"); }
 function applySecret() {
   const val = secretInput.value.trim();
-  if (val === "67") {
-    disableSecrets();
-    enableSecret67();
-    closeSecret();
-  } else if (val === "6767") {
-    disableSecrets();
-    document.body.classList.add("secret6767");
+  if (val === "67") { disableSecrets(); enableSecret67(); closeSecret(); }
+  else if (val === "6767") {
+    disableSecrets(); document.body.classList.add("secret6767");
     BLOCK_COLORS = ["#676767", "#676767", "#676767", "#676767", "#676767", "#676767"];
-    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++)
-      if (board[r][c]) board[r][c] = "#676767";
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (board[r][c]) board[r][c] = "#676767";
     for (const p of tray) if (!p.used) p.color = "#676767";
-    renderBoard();
-    renderTray();
-    Sound.secret();
-    closeSecret();
-  } else {
-    secretInput.style.borderColor = "#d06c75";
-    setTimeout(() => secretInput.style.borderColor = "", 500);
-  }
+    renderBoard(); renderTray(); Sound.secret(); closeSecret();
+  } else { secretInput.style.borderColor = "#d06c75"; setTimeout(() => secretInput.style.borderColor = "", 500); }
 }
 secretBtn.addEventListener("pointerdown", e => { e.preventDefault(); openSecret(); });
 document.getElementById("secretOk").addEventListener("click", applySecret);
 document.getElementById("secretCancel").addEventListener("click", closeSecret);
 secretInput.addEventListener("keydown", e => { if (e.key === "Enter") applySecret(); });
-
-// быстрый ввод 67 с клавиатуры
 let keyBuffer = "";
 window.addEventListener("keydown", e => {
   if (document.activeElement === secretInput) return;
   if (/^[0-9]$/.test(e.key)) {
     keyBuffer = (keyBuffer + e.key).slice(-4);
     if (keyBuffer.endsWith("67")) {
-      if (keyBuffer === "6767") {
-        secretInput.value = "6767";
-      } else {
-        secretInput.value = "67";
-      }
-      applySecret();
-      keyBuffer = "";
+      secretInput.value = keyBuffer === "6767" ? "6767" : "67";
+      applySecret(); keyBuffer = "";
     }
   }
 });
-
-window.addEventListener("resize", () => {
-  if (document.body.classList.contains("secret67")) buildSecretBg();
-});
+window.addEventListener("resize", () => { if (document.body.classList.contains("secret67")) buildSecretBg(); });
 
 boardEl.addEventListener("pointermove", e => {
   if (!activeTool || gameOver) return;
@@ -932,7 +782,6 @@ boardEl.addEventListener("pointerdown", e => {
   if (activeTool === "bomb") applyBomb(row, col);
   else if (activeTool === "row") applyRow(row);
 });
-
 document.getElementById("toolBomb").addEventListener("pointerdown", e => { e.preventDefault(); useBomb(); });
 document.getElementById("toolRow").addEventListener("pointerdown", e => { e.preventDefault(); useRow(); });
 document.getElementById("toolJoker").addEventListener("pointerdown", e => { e.preventDefault(); useJoker(); });
@@ -961,12 +810,7 @@ function loop() {
   document.getElementById("toolRow").classList.toggle("active", activeTool === "row");
   requestAnimationFrame(loop);
 }
-
-initBoard();
-newTray();
-checkTrayPlayable();
-renderBoard();
-updateBoostUI();
+initBoard(); newTray(); checkTrayPlayable(); renderBoard(); updateBoostUI();
 requestAnimationFrame(loop);
 </script>
 </body>
